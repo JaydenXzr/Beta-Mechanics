@@ -1,2 +1,2 @@
 # Beta-Mechanics
-AI made front-end website
+ made front-end website
