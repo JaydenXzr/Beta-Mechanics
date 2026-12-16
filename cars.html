@@ -9,11 +9,12 @@
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="catalog.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script src="site.js?v=20261216-3" defer></script>
     <script src="cars-data.js" defer></script>
     <script src="racing-master-cars.js" defer></script>
-    <script src="catalog.js?v=20261216-2" defer></script>
+    <script src="garage.js" defer></script>
+    <script src="catalog.js?v=20261216-5" defer></script>
 </head>
 <body class="site-page cars-page">
     <header class="site-header">
@@ -78,6 +79,14 @@
                     </label>
                     <label>Game rarity
                         <select data-game-rarity><option value="">All rarities</option></select>
+                    </label>
+                    <label>Sort by
+                        <select data-car-sort>
+                            <option value="featured">Featured order</option>
+                            <option value="power">Power: high to low</option>
+                            <option value="year">Year: newest first</option>
+                            <option value="top-speed">Top speed: high to low</option>
+                        </select>
                     </label>
                 </div>
                 <div class="catalog-control-row">

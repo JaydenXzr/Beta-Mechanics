@@ -9,11 +9,12 @@
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="catalog.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script src="site.js?v=20261216-3" defer></script>
     <script src="cars-data.js" defer></script>
     <script src="racing-master-cars.js" defer></script>
-    <script src="catalog.js?v=20261216-2" defer></script>
+    <script src="garage.js" defer></script>
+    <script src="catalog.js?v=20261216-5" defer></script>
 </head>
 <body class="site-page gallery-page">
     <header class="site-header">
@@ -52,7 +53,7 @@
     <main>
         <section class="gallery-intro content-wrap" id="collection">
             <div>
-                <p class="eyebrow">Twelve credited photos. 120 roster entries.</p>
+                <p class="eyebrow"><span data-gallery-photo-count>12 credited photos</span>. 120 roster entries.</p>
                 <h2>Look closer.</h2>
             </div>
             <p>Browse the unique, credited photos currently available. The full supplied Racing Master SEA roster is in Cars; entries without a verified photo are kept data-first instead of reusing another car's image.</p>
@@ -68,6 +69,9 @@
                 <button type="button" data-gallery-filter="European Track" aria-pressed="false">European Track</button>
                 <button type="button" data-gallery-filter="Electric" aria-pressed="false">Electric</button>
                 <button type="button" data-gallery-filter="Rally" aria-pressed="false">Rally</button>
+                <label class="gallery-search">Search photos
+                    <input type="search" data-gallery-search placeholder="Car or category…" autocomplete="off">
+                </label>
             </div>
             <div class="collection-grid" data-gallery-grid></div>
             <p class="empty-filter" data-gallery-empty hidden>No cars in this category yet.</p>
@@ -75,8 +79,11 @@
 
         <dialog class="image-dialog" aria-label="Enlarged car image">
             <button class="dialog-close" type="button" aria-label="Close image">×</button>
+            <button class="image-dialog-step image-dialog-previous" type="button" data-lightbox-step="-1" aria-label="Previous image">←</button>
             <img src="assets/images/cars/mustang-dark-horse.jpg" alt="2024 Ford Mustang Dark Horse" loading="lazy" width="1400" height="739">
+            <button class="image-dialog-step image-dialog-next" type="button" data-lightbox-step="1" aria-label="Next image">→</button>
             <p><strong>Ford Mustang Dark Horse</strong> <span>— Beta Mechanic collection image 01</span></p>
+            <a class="image-dialog-story" data-lightbox-story href="cars.html#catalog-mustang">View car story ↗</a>
         </dialog>
 
         <section class="cta-strip">

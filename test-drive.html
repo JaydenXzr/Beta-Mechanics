@@ -9,7 +9,7 @@
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="drive3d.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
     <script type="importmap">
         {
             "imports": {
@@ -18,7 +18,10 @@
             }
         }
     </script>
-    <script src="site.js" defer></script>
+    <script src="site.js?v=20261216-3" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script src="racing-master-cars.js" defer></script>
+    <script src="garage.js" defer></script>
     <script src="drive-models.js" defer></script>
     <script type="module" src="drive3d.js"></script>
 </head>
@@ -66,7 +69,7 @@
             <div class="drive-grid">
                 <fieldset class="choice-panel">
                     <legend><span>01</span> Choose a machine</legend>
-                    <p class="drive-model-notice" role="note">Choose from four distinct generic CC0 3D models by Kenney. They are not branded as specific cars in the collection; each uses its own driving tune.</p>
+                    <p class="drive-model-notice" role="note">Choose any car from the collection. Each uses a generic CC0 Kenney 3D body-style stand-in with a distinct gameplay tune; neither the model nor the tune represents exact manufacturer data.</p>
                     <div class="car-choice-list" id="car-choice-list" aria-live="polite">
                         <p class="drive-loading">Loading CC0 3D car models…</p>
                     </div>
@@ -102,10 +105,11 @@
                     <div id="drive-canvas" tabindex="0" role="application" aria-label="3D driving scene. Use W or the up arrow to accelerate, S or the down arrow to brake, A and D or the left and right arrows to steer, and hold Space for the handbrake. Press P or Escape to pause or resume."></div>
                     <div class="game-error" id="game-error" role="alert" hidden></div>
                     <div class="game-hud">
-                        <div class="hud-speed"><strong id="speed-value">000</strong><span>KM/H</span></div>
+                        <div class="hud-speed"><strong id="speed-value">000</strong><span id="speed-unit-label">KM/H</span><button type="button" id="speed-unit-toggle" aria-label="Switch speed units">Switch to MPH</button></div>
                         <div class="hud-distance"><span>DISTANCE</span><strong id="distance-value">0.00</strong><small>KM</small></div>
                         <div class="hud-gear"><span>GEAR</span><strong id="gear-value">N</strong></div>
-                        <div class="hud-rpm"><span>RPM</span><strong id="rpm-value">0000</strong></div>
+                        <div class="hud-rpm"><span>RPM</span><strong id="rpm-value">0000</strong><span class="rpm-meter" role="progressbar" aria-label="Engine RPM" aria-valuemin="0" aria-valuemax="6800" aria-valuenow="0"><span data-rpm-fill></span></span></div>
+                        <div class="hud-best"><span>BEST</span><strong id="best-speed-value">000</strong><small>KM/H</small></div>
                         <div class="hud-time"><span>TIME</span><strong id="time-value">00:00</strong></div>
                     </div>
                     <div class="game-intro" id="game-intro">

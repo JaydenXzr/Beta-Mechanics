@@ -30,9 +30,10 @@ if (THREE && GLTFLoader) {
     if (usableCars.length) {
         try {
             const loader = new GLTFLoader();
-            await Promise.all(usableCars.map(async (model) => {
-                const gltf = await loader.loadAsync(model.model);
-                loadedModels.set(model.id, gltf.scene);
+            const modelPaths = [...new Set(usableCars.map((model) => model.model))];
+            await Promise.all(modelPaths.map(async (path) => {
+                const gltf = await loader.loadAsync(path);
+                loadedModels.set(path, gltf.scene);
             }));
         } catch (error) {
             modelLoadError = error.message;
@@ -42,7 +43,7 @@ if (THREE && GLTFLoader) {
 
     if (!usableCars.length) {
         showFailure(modelLoadError
-            ? `The licensed 3D car models could not be loaded. ${modelLoadError}`
+            ? `The generic CC0 3D car models could not be loaded. ${modelLoadError}`
             : "No verified CC0 3D car models are configured. Check drive-models.js and reload this page.");
     } else {
         const sceneHost = stage;
@@ -65,6 +66,10 @@ if (THREE && GLTFLoader) {
         const distanceDisplay = document.querySelector("#distance-value");
         const gearDisplay = document.querySelector("#gear-value");
         const rpmDisplay = document.querySelector("#rpm-value");
+        const rpmMeter = document.querySelector(".rpm-meter");
+        const speedUnitLabel = document.querySelector("#speed-unit-label");
+        const speedUnitToggle = document.querySelector("#speed-unit-toggle");
+        const bestSpeedDisplay = document.querySelector("#best-speed-value");
         const timeDisplay = document.querySelector("#time-value");
         const controls = { left: false, right: false, throttle: false, brake: false, handbrake: false };
         const keys = new Set();
@@ -105,6 +110,8 @@ if (THREE && GLTFLoader) {
         let steering = 0;
         let distanceKm = 0;
         let elapsedSeconds = 0;
+        let bestSpeedKph = 0;
+        let speedUnit = "kmh";
         let active = false;
         let driveFinished = false;
         let lastFrameTime = 0;
@@ -132,14 +139,16 @@ if (THREE && GLTFLoader) {
 
         const renderCarChoices = () => {
             carList.replaceChildren();
-            usableCars.forEach((data, index) => {
+            const requestedCar = new URLSearchParams(window.location.search).get("car");
+            const initialCar = usableCars.find((item) => item.id === requestedCar) || usableCars[0];
+            usableCars.forEach((data) => {
                 const label = document.createElement("label");
                 label.className = "car-choice";
                 const input = document.createElement("input");
                 input.type = "radio";
                 input.name = "car";
                 input.value = String(data.id);
-                input.checked = index === 0;
+                input.checked = data.id === initialCar.id;
                 const imageFrame = document.createElement("span");
                 imageFrame.className = "choice-image";
                 if (data.image) {
@@ -158,7 +167,7 @@ if (THREE && GLTFLoader) {
                 const title = document.createElement("strong");
                 title.textContent = data.name;
                 const detail = document.createElement("small");
-                detail.textContent = [data.category, data.source].filter(Boolean).join(" / ");
+                detail.textContent = [data.category, data.modelLabel, data.drivetrain].filter(Boolean).join(" / ");
                 copy.append(title, detail);
                 label.append(input, imageFrame, copy);
                 carList.append(label);
@@ -368,7 +377,7 @@ if (THREE && GLTFLoader) {
 
             const group = new THREE.Group();
             const shell = new THREE.Group();
-            const modelRoot = loadedModels.get(data.id).clone(true);
+            const modelRoot = loadedModels.get(data.model).clone(true);
             const wheels = [];
             modelRoot.traverse((object) => {
                 if (!object.isMesh) return;
@@ -502,6 +511,7 @@ if (THREE && GLTFLoader) {
             steering = 0;
             distanceKm = 0;
             elapsedSeconds = 0;
+            bestSpeedKph = 0;
             trackProgressDistance = 0;
             braking = false;
             keys.clear();
@@ -514,7 +524,7 @@ if (THREE && GLTFLoader) {
             const data = selectedCarData();
             buildCar(data);
             carNameDisplay.textContent = data.name;
-            carModeDisplay.textContent = [data.category, data.drivetrain, data.source].filter(Boolean).join(" / ");
+            carModeDisplay.textContent = [data.category, data.modelLabel, data.drivetrain, data.source].filter(Boolean).join(" / ");
             status.textContent = "ENGINE OFF";
             if (selectedRouteName() !== routeName) {
                 applyRoute(selectedRouteName());
@@ -529,10 +539,20 @@ if (THREE && GLTFLoader) {
             const gear = speedKph < 2 ? 0 : Math.min(7, Math.max(1, Math.ceil(speedKph / (profile.topSpeed / 7))));
             const band = profile.topSpeed / 7;
             const rpm = speedKph < 2 ? 850 : 900 + Math.min(1, (speedKph % band) / band) * 5900;
-            speedDisplay.textContent = String(Math.round(speedKph)).padStart(3, "0");
+            bestSpeedKph = Math.max(bestSpeedKph, speedKph);
+            speedDisplay.textContent = String(Math.round(speedUnit === "mph" ? speedKph / 1.60934 : speedKph)).padStart(3, "0");
+            const unitLabel = speedUnit === "mph" ? "MPH" : "KM/H";
+            const nextUnit = speedUnit === "mph" ? "Switch to KM/H" : "Switch to MPH";
+            const nextUnitAria = `Switch speed units to ${speedUnit === "mph" ? "kilometres per hour" : "miles per hour"}`;
+            if (speedUnitLabel.textContent !== unitLabel) speedUnitLabel.textContent = unitLabel;
+            if (speedUnitToggle.textContent !== nextUnit) speedUnitToggle.textContent = nextUnit;
+            if (speedUnitToggle.getAttribute("aria-label") !== nextUnitAria) speedUnitToggle.setAttribute("aria-label", nextUnitAria);
             distanceDisplay.textContent = distanceKm.toFixed(2);
             gearDisplay.textContent = gear ? String(gear) : "N";
             rpmDisplay.textContent = String(Math.round(rpm / 100) * 100).padStart(4, "0");
+            bestSpeedDisplay.textContent = String(Math.round(bestSpeedKph)).padStart(3, "0");
+            rpmMeter.setAttribute("aria-valuenow", String(Math.round(rpm)));
+            rpmMeter.querySelector("[data-rpm-fill]").style.width = `${Math.min(100, rpm / 6800 * 100)}%`;
             const minutes = Math.floor(elapsedSeconds / 60).toString().padStart(2, "0");
             const seconds = Math.floor(elapsedSeconds % 60).toString().padStart(2, "0");
             timeDisplay.textContent = `${minutes}:${seconds}`;
@@ -690,6 +710,12 @@ if (THREE && GLTFLoader) {
                 return;
             }
             const key = event.key.toLowerCase();
+            if (key === "c" && !event.repeat) {
+                const modes = [...cameraPicker.options].map((option) => option.value);
+                cameraPicker.selectedIndex = (cameraPicker.selectedIndex + 1) % modes.length;
+                cameraPicker.dispatchEvent(new Event("change", { bubbles: true }));
+                return;
+            }
             if (event.code === "Space") {
                 event.preventDefault();
                 if (active) {
@@ -776,6 +802,10 @@ if (THREE && GLTFLoader) {
         cameraPicker.addEventListener("change", () => {
             orbitYaw = Math.PI;
             orbitPitch = 0.23;
+        });
+        speedUnitToggle.addEventListener("click", () => {
+            speedUnit = speedUnit === "kmh" ? "mph" : "kmh";
+            refreshHud();
         });
         sceneHost.addEventListener("contextmenu", (event) => event.preventDefault());
 

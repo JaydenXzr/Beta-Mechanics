@@ -8,8 +8,11 @@
     <title>Beta Mechanic | How It's Built</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script src="site.js?v=20261216-3" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script src="racing-master-cars.js" defer></script>
+    <script src="garage.js" defer></script>
 </head>
 <body class="site-page guide-page">
     <header class="site-header">
@@ -50,7 +53,7 @@
         <section class="architecture-intro">
             <p class="eyebrow">The short version</p>
             <h2>One source of truth.<br><span>Six connected experiences.</span></h2>
-            <p>Each route is a regular HTML page. The featured garage, supplied Racing Master roster, and generic licensed drive models live in separate data scripts; page scripts keep the editorial collection distinct from the vehicles actually available in the 3D game. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
+            <p>Each route is a regular HTML page. The featured garage and supplied Racing Master roster live in shared data scripts; the 3D drive maps every catalog entry to a generic, reusable CC0 body style and its own simulation tune. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
         </section>
 
         <section class="architecture-section" aria-labelledby="file-map-title">
@@ -58,7 +61,8 @@
                 <p class="eyebrow">01 / Project map</p>
                 <h2 id="file-map-title">The files that make it move.</h2>
             </div>
-            <pre class="file-tree"><code>Beta-Mechanics/
+            <button class="copy-code-button" type="button" data-copy-source="project-file-tree">Copy file map</button>
+            <pre class="file-tree" id="project-file-tree"><code>Beta-Mechanics/
 ├── index.html          editorial home and featured car
 ├── gallery.html        searchable, filterable image collection
 ├── cars.html           collection explorer and comparison
@@ -68,12 +72,13 @@
 ├── test1.htm           legacy redirect to Test Drive
 ├── cars-data.js        featured cars with credited photos and specs
 ├── racing-master-cars.js supplied SEA roster data and game stats
-├── drive-models.js     generic CC0 models and handling tunes
-├── catalog.js          collection, favorites, and dialog interactions
+├── drive-models.js     catalog-to-model mapping and tuning profiles
+├── garage.js           cross-page saved-car drawer
+├── catalog.js          collection, filters, favorites, and dialogs
 ├── catalog.css         collection-specific interface
 ├── drive3d.js          Three.js scene and driving controls
 ├── drive3d.css         3D game and responsive HUD
-├── site.js             shared navigation, lightbox, and contact form
+├── site.js             shared navigation, contact, and page interactions
 ├── styles.css          shared page design system
 ├── redesign.css        simplified, shared visual refresh
 └── assets/
@@ -83,7 +88,7 @@
     │   ├── bl8watermark.png         site mark
     │   ├── bl8_jesko_pose.png       shared Jesko artwork
     │   └── racing-master-screenshot.jpg
-    └── models/kenney-car-kit/       four CC0 GLB models and license</code></pre>
+    └── models/kenney-car-kit/       four reusable CC0 GLB body styles</code></pre>
         </section>
 
         <section class="architecture-section" aria-labelledby="collection-flow-title">
@@ -100,7 +105,7 @@
                 <article class="architecture-card">
                     <span class="architecture-number">B</span>
                     <h3>Small, focused interfaces</h3>
-                    <p><code>catalog.js</code> turns those records into featured picks, searchable cards, filter states, comparisons, and lightbox captions. Favorites are saved in the visitor's own browser.</p>
+                    <p><code>catalog.js</code> turns those records into featured picks, searchable and sortable cards, filter states, comparisons, and a keyboard/touch-friendly lightbox. <code>garage.js</code> adds the shared dream-garage drawer, with favorites saved in the visitor's own browser.</p>
                 </article>
                 <article class="architecture-card">
                     <span class="architecture-number">C</span>
@@ -115,11 +120,11 @@
                 <p class="eyebrow">03 / Test Drive</p>
                 <h2 id="drive-architecture-title">A live 3D scene, not a video.</h2>
             </div>
-            <p>The Test Drive loads four distinct Kenney Car Kit 3.1 GLB models (CC0) with Three.js, animates their named wheels, and assigns each a separate simulation tune. These generic models are not presented as specific catalog cars; the supplied Racing Master roster remains available in the catalog without implying licensed game models.</p>
+            <p>The Test Drive offers every car in the expanded collection. Three.js reuses four Kenney Car Kit 3.1 GLB body styles (CC0), then applies a distinct acceleration, top-speed, and handling profile to each catalog entry. These are generic stand-ins, not exact manufacturer models.</p>
             <div class="architecture-callout">
                 <strong>Controls</strong>
                 <span>WASD / arrow keys to drive</span>
-                <span>Space to pause or handbrake</span>
+                <span>Space for handbrake · P / Escape to pause · C to cycle camera</span>
                 <span>Touch controls on phones and tablets</span>
             </div>
             <a class="button-link button-primary" href="test-drive.html">Enter Test Drive <span aria-hidden="true">↗</span></a>

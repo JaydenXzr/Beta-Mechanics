@@ -8,8 +8,11 @@
     <title>Beta Mechanic | Contact the Garage</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script src="site.js?v=20261216-3" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script src="racing-master-cars.js" defer></script>
+    <script src="garage.js" defer></script>
 </head>
 <body class="site-page contact-page">
     <header class="site-header">
@@ -56,10 +59,10 @@
                     <span class="note-icon" aria-hidden="true">↗</span>
                     <div><strong>Messages go to the garage</strong><p>This form delivers messages to edegbejayden@gmail.com using FormSubmit. The first message may require a one-time email confirmation. If delivery is unavailable, you can open your email app or copy the message instead.</p></div>
                 </div>
-                <div class="garage-mascot">
+                <button class="garage-mascot" type="button" aria-label="Hear from the garage crew">
                     <img src="assets/images/bl8watermark.png" alt="Beta Mechanic garage mascot" width="150" height="150" loading="lazy">
-                    <div><span>THE GARAGE CREW</span><strong>Always up for a car story.</strong></div>
-                </div>
+                    <span class="garage-mascot-copy"><span>THE GARAGE CREW</span><strong data-mascot-quote aria-live="polite">Always up for a car story.</strong></span>
+                </button>
             </div>
             <form class="contact-form" id="garage-contact">
                 <div class="form-topline"><span>GARAGE INBOX</span><span>FORM 001</span></div>
@@ -69,15 +72,24 @@
                 <label for="email">Email address</label>
                 <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
                 <label for="topic">What are we talking about?</label>
+                <div class="topic-pills" role="group" aria-label="Choose a message topic">
+                    <button type="button" data-topic-value="My dream garage" aria-pressed="false">Dream garage</button>
+                    <button type="button" data-topic-value="Car design and engineering" aria-pressed="false">Design</button>
+                    <button type="button" data-topic-value="Suggest a car" aria-pressed="false">Suggest a car</button>
+                    <button type="button" data-topic-value="Test drive feedback" aria-pressed="false">Test Drive</button>
+                    <button type="button" data-topic-value="Just saying hello" aria-pressed="false">Hello</button>
+                </div>
                 <select id="topic" name="topic" required>
                     <option value="" selected disabled>Pick a topic</option>
                     <option>My dream garage</option>
                     <option>Car design and engineering</option>
-                    <option>A car for the gallery</option>
+                    <option>Suggest a car</option>
+                    <option>Test drive feedback</option>
                     <option>Just saying hello</option>
                 </select>
                 <label for="message">Your message <span class="character-count"><span id="message-count">0</span> / 600</span></label>
                 <textarea id="message" name="message" rows="6" maxlength="600" placeholder="Tell us what’s on your mind..." required></textarea>
+                <div class="message-progress" data-message-progress role="progressbar" aria-label="Message length" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0"><span></span></div>
                 <button class="button-link button-primary form-submit" type="submit">Send my message <span aria-hidden="true">↗</span></button>
                 <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
                 <a class="copy-button email-fallback" id="email-fallback" href="mailto:edegbejayden@gmail.com" hidden>Open in your email app</a>

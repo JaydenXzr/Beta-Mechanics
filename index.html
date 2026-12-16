@@ -9,11 +9,12 @@
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="catalog.css?v=20261216-3">
-    <link rel="stylesheet" href="redesign.css?v=20261216-8">
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script src="site.js?v=20261216-3" defer></script>
     <script src="cars-data.js" defer></script>
     <script src="racing-master-cars.js" defer></script>
-    <script src="catalog.js?v=20261216-2" defer></script>
+    <script src="garage.js" defer></script>
+    <script src="catalog.js?v=20261216-5" defer></script>
 </head>
 <body class="site-page home-page">
     <header class="site-header">
@@ -55,7 +56,7 @@
                 </a>
                 <a href="test-drive.html">
                     <span>Test Drive</span>
-                    <strong>4 driveable models <span aria-hidden="true">↗</span></strong>
+                    <strong>129 collection cars <span aria-hidden="true">↗</span></strong>
                 </a>
             </aside>
             <span class="hero-index" aria-hidden="true">01 / 06</span>
@@ -81,6 +82,16 @@
             <div class="feature-visual">
                 <img src="assets/images/cars/koenigsegg-jesko.jpg" alt="Koenigsegg Jesko — collection image" data-spotlight-image loading="lazy" width="1400" height="782">
                 <span class="image-label" data-spotlight-note>GARAGE NOTE 001</span>
+                <div class="spotlight-hotspots" role="group" aria-label="Explore car details">
+                    <button type="button" data-hotspot="design" aria-expanded="false" aria-controls="spotlight-hotspot-card" aria-label="Explore exterior design">01</button>
+                    <button type="button" data-hotspot="power" aria-expanded="false" aria-controls="spotlight-hotspot-card" aria-label="Explore powertrain">02</button>
+                    <button type="button" data-hotspot="handling" aria-expanded="false" aria-controls="spotlight-hotspot-card" aria-label="Explore handling">03</button>
+                </div>
+                <aside class="spotlight-hotspot-card" id="spotlight-hotspot-card" data-hotspot-card hidden aria-live="polite">
+                    <button type="button" data-hotspot-close aria-label="Close detail">×</button>
+                    <span data-hotspot-title>Exterior</span>
+                    <p data-hotspot-copy></p>
+                </aside>
             </div>
             <div class="feature-copy">
                 <p class="eyebrow">In the spotlight</p>
@@ -104,7 +115,7 @@
 
         <section class="numbers-band" aria-label="Spotlight quick facts">
             <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="2024" aria-hidden="true">2024</span><span class="visually-hidden" data-spotlight-accessible>Model year: 2024.</span><span class="number-label" data-spotlight-label aria-hidden="true">Model year</span></div>
-            <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="Up to 1,600 hp on E85" aria-hidden="true">Up to 1,600 hp on E85</span><span class="visually-hidden" data-spotlight-accessible>Published output: Up to 1,600 hp on E85.</span><span class="number-label" data-spotlight-label aria-hidden="true">Published output</span></div>
+            <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="Up to 1,600 hp on E85" aria-hidden="true">Up to 1,600 hp on E85</span><span class="visually-hidden" data-spotlight-accessible>Published output: Up to 1,600 hp on E85.</span><span class="number-label" data-spotlight-label aria-hidden="true">Published output</span><button class="number-unit-toggle" type="button" data-power-unit-toggle>Convert hp to kW</button></div>
             <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="Rear-wheel drive" aria-hidden="true">Rear-wheel drive</span><span class="visually-hidden" data-spotlight-accessible>Drivetrain: Rear-wheel drive.</span><span class="number-label" data-spotlight-label aria-hidden="true">Drivetrain</span></div>
             <p>Published figures depend on model, trim, fuel, and conditions.</p>
         </section>
@@ -173,6 +184,34 @@
                     <summary><span class="card-number">03</span><span>Built to be experienced</span><span class="summary-icon" aria-hidden="true">+</span></summary>
                     <p>Specifications tell part of the story. The sound, the response, and the feeling of a car coming alive are what turn numbers into a memory.</p>
                 </details>
+            </div>
+            <div class="tune-console" data-tune-console>
+                <div class="tune-console-heading">
+                    <div><p class="eyebrow">Small setup, big feel</p><h3>Set your line.</h3></div>
+                    <span data-tune-status role="status" aria-live="polite">Studio tune</span>
+                </div>
+                <div class="tune-console-grid">
+                    <label class="tune-control">Aero angle <output data-tune-output="aero">12°</output>
+                        <input type="range" min="0" max="30" value="12" data-tune-control="aero" aria-label="Adjust simulated aero angle">
+                    </label>
+                    <label class="tune-control">Ride height <output data-tune-output="ride">72 mm</output>
+                        <input type="range" min="35" max="110" value="72" data-tune-control="ride" aria-label="Adjust simulated ride height">
+                    </label>
+                    <div class="tune-control tune-fuel-mode">
+                        <span>Fuel mode</span>
+                        <div role="group" aria-label="Choose simulated fuel mode">
+                            <button type="button" data-fuel-mode="pump" aria-pressed="true">Pump gas</button>
+                            <button type="button" data-fuel-mode="e85" aria-pressed="false">E85</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="tune-visual" data-tune-body style="--tune-ride: 72px; --tune-wing: 12deg" aria-hidden="true">
+                    <svg viewBox="0 0 560 150" role="presentation">
+                        <path d="M66 103 83 77l73-15 58-32 99-7 54 28 67 11 34 31v21H66z"></path>
+                        <path class="tune-wing" d="M362 39 414 25l4 7-49 14z"></path>
+                        <circle cx="160" cy="119" r="22"></circle><circle cx="401" cy="119" r="22"></circle>
+                    </svg>
+                </div>
             </div>
         </section>
 

@@ -25,7 +25,7 @@
     }
 
     let favorites = [];
-    if (document.querySelector("[data-car-favorite], [data-car-explorer]")) {
+    if (document.querySelector("[data-car-favorite], [data-car-explorer], [data-gallery-grid]")) {
         try {
             const saved = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
             favorites = Array.isArray(saved) ? saved.filter((id) => byId(id)) : [];
@@ -49,14 +49,39 @@
         const button = event.target.closest("[data-car-favorite]");
         if (!button) return;
         const id = button.dataset.carFavorite;
-        const next = favorites.includes(id) ? favorites.filter((favorite) => favorite !== id) : [...favorites, id];
+        const current = (() => {
+            try {
+                const saved = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+                return Array.isArray(saved) ? saved.filter((favorite) => byId(favorite)) : [];
+            } catch (error) {
+                status("Favorites could not be read from this browser. You can still browse the collection.", true);
+                return favorites;
+            }
+        })();
+        const next = current.includes(id) ? current.filter((favorite) => favorite !== id) : [...current, id];
         try {
             window.localStorage.setItem(storageKey, JSON.stringify(next));
             favorites = next;
             setFavoriteButtons();
+            window.dispatchEvent(new CustomEvent("beta:garage-change", { detail: { ids: next } }));
             status(favorites.includes(id) ? `${byId(id).name} saved to favorites.` : `${byId(id).name} removed from favorites.`);
         } catch (error) {
             status("Favorites could not be saved. Check your browser's storage settings and try again.", true);
+        }
+    });
+    window.addEventListener("beta:garage-change", (event) => {
+        if (!Array.isArray(event.detail?.ids)) return;
+        favorites = event.detail.ids.filter((id) => byId(id));
+        setFavoriteButtons();
+    });
+    window.addEventListener("storage", (event) => {
+        if (event.key !== storageKey) return;
+        try {
+            const saved = JSON.parse(event.newValue || "[]");
+            favorites = Array.isArray(saved) ? saved.filter((id) => byId(id)) : [];
+            setFavoriteButtons();
+        } catch (error) {
+            status("Favorites could not be synchronized from another tab.", true);
         }
     });
 
@@ -68,6 +93,7 @@
     if (spotlight && spotlightCars.length) {
         let spotlightIndex = Math.max(0, spotlightCars.findIndex((car) => car.id === "jesko"));
         let currentAeroMode = "attack";
+        let powerUnit = "hp";
         const image = spotlight.querySelector("[data-spotlight-image]");
         const title = spotlight.querySelector("[data-spotlight-title]");
         const summary = spotlight.querySelector("[data-spotlight-summary]");
@@ -75,6 +101,54 @@
         const credit = spotlight.querySelector("[data-spotlight-credit]");
         const note = spotlight.querySelector("[data-spotlight-note]");
         const aeroControls = spotlight.querySelector("[data-jesko-modes]");
+        const hotspotCard = spotlight.querySelector("[data-hotspot-card]");
+        const hotspotButtons = spotlight.querySelectorAll("[data-hotspot]");
+        const powerUnitToggle = document.querySelector("[data-power-unit-toggle]");
+        const formatPower = (car) => {
+            const match = String(car.power).match(/([\d,]+(?:\.\d+)?)\s*(hp|PS|cv)/i);
+            if (!match) return car.power;
+            const value = Number(match[1].replace(/,/g, ""));
+            const horsepower = match[2].toLocaleLowerCase() === "hp" ? value : value * 0.98632;
+            const converted = {
+                hp: horsepower,
+                kW: horsepower * 0.7457,
+                PS: horsepower * 1.01387
+            }[powerUnit];
+            const formatted = Math.round(converted).toLocaleString("en-US");
+            return car.power.replace(match[0], `${formatted} ${powerUnit}`);
+        };
+        const renderPowerMetric = (car) => {
+            const metric = document.querySelectorAll("[data-spotlight-metric]")[1];
+            const accessible = document.querySelectorAll("[data-spotlight-accessible]")[1];
+            if (!metric || !car) return;
+            counterVersion += 1;
+            const yearMetric = document.querySelectorAll("[data-spotlight-metric]")[0];
+            if (yearMetric) yearMetric.textContent = yearMetric.dataset.counterTarget || yearMetric.textContent;
+            metric.textContent = formatPower(car);
+            metric.dataset.counterTarget = metric.textContent;
+            if (accessible) accessible.textContent = `Published output: ${metric.textContent}.`;
+            if (powerUnitToggle) {
+                powerUnitToggle.hidden = !/[\d,]+(?:\.\d+)?\s*(hp|PS|cv)/i.test(car.power);
+                const nextUnit = powerUnit === "hp" ? "kW" : powerUnit === "kW" ? "PS" : "hp";
+                powerUnitToggle.textContent = `Convert ${powerUnit} to ${nextUnit}`;
+                powerUnitToggle.setAttribute("aria-label", `Convert published output from ${powerUnit} to ${nextUnit}`);
+            }
+        };
+        const revealHotspot = (button, forceOpen) => {
+            if (!hotspotCard) return;
+            const shouldOpen = forceOpen ?? hotspotCard.hidden;
+            hotspotCard.hidden = !shouldOpen;
+            hotspotButtons.forEach((item) => item.setAttribute("aria-expanded", String(shouldOpen && item === button)));
+            if (!shouldOpen) return;
+            const car = spotlightCars[spotlightIndex];
+            const details = {
+                design: ["Design", car.summary],
+                power: ["Powertrain", car.specs?.[0] || car.power],
+                handling: ["Chassis & drive", car.handling]
+            }[button.dataset.hotspot];
+            hotspotCard.querySelector("[data-hotspot-title]").textContent = details[0];
+            hotspotCard.querySelector("[data-hotspot-copy]").textContent = details[1];
+        };
         const aeroModes = {
             attack: {
                 name: "Attack",
@@ -108,7 +182,8 @@
                 button.setAttribute("aria-pressed", String(button.dataset.aeroMode === currentAeroMode));
             });
             const metrics = document.querySelectorAll("[data-spotlight-metric]");
-            const metricValues = [car.year, car.power, mode ? mode.priority : car.drivetrain];
+            powerUnit = "hp";
+            const metricValues = [car.year, formatPower(car), mode ? mode.priority : car.drivetrain];
             const metricLabels = ["Model year", "Published output", mode ? "Aero priority" : "Drivetrain"];
             metricValues.forEach((value, index) => {
                 metrics[index].textContent = value;
@@ -120,6 +195,11 @@
             document.querySelectorAll("[data-spotlight-accessible]").forEach((accessible, index) => {
                 accessible.textContent = `${metricLabels[index]}: ${metricValues[index]}.`;
             });
+            renderPowerMetric(car);
+            if (!hotspotCard?.hidden) {
+                const selectedHotspot = [...hotspotButtons].find((button) => button.getAttribute("aria-expanded") === "true");
+                if (selectedHotspot) revealHotspot(selectedHotspot, true);
+            }
             document.querySelector("[data-engineering-visual]")?.setAttribute("data-aero-mode", mode ? currentAeroMode : "");
             setFavoriteButtons();
         };
@@ -135,6 +215,32 @@
                 if (spotlightCars[spotlightIndex].id !== "jesko") currentAeroMode = "attack";
                 renderSpotlight();
             });
+        });
+        hotspotButtons.forEach((button) => {
+            button.addEventListener("click", () => revealHotspot(button, true));
+            button.addEventListener("focus", () => revealHotspot(button, true));
+            button.addEventListener("pointerenter", (event) => {
+                if (event.pointerType === "mouse") revealHotspot(button, true);
+            });
+        });
+        spotlight.querySelector("[data-hotspot-close]")?.addEventListener("click", () => revealHotspot(null, false));
+        powerUnitToggle?.addEventListener("click", () => {
+            powerUnit = powerUnit === "hp" ? "kW" : powerUnit === "kW" ? "PS" : "hp";
+            renderPowerMetric(spotlightCars[spotlightIndex]);
+        });
+        let spotlightSwipeStart = null;
+        const spotlightVisual = spotlight.querySelector(".feature-visual");
+        spotlightVisual.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "touch" && !event.target.closest("button")) spotlightSwipeStart = event.clientX;
+        });
+        spotlightVisual.addEventListener("pointerup", (event) => {
+            if (spotlightSwipeStart === null) return;
+            const distance = event.clientX - spotlightSwipeStart;
+            spotlightSwipeStart = null;
+            if (Math.abs(distance) < 55) return;
+            spotlightIndex = (spotlightIndex + (distance < 0 ? 1 : -1) + spotlightCars.length) % spotlightCars.length;
+            if (spotlightCars[spotlightIndex].id !== "jesko") currentAeroMode = "attack";
+            renderSpotlight();
         });
         renderSpotlight();
     }
@@ -216,12 +322,19 @@
     if (previewGrid) {
         const featured = ["mustang", "centodieci", "jesko"].map(byId).filter(Boolean);
         previewGrid.innerHTML = featured.map((car, index) => `
-            <a class="machine-preview-card" href="cars.html#catalog-${escapeHTML(car.id)}">
-                <img src="${escapeHTML(car.image)}" alt="${escapeHTML(car.name)} — collection image" ${dimensionAttributes(car)}>
-                <span class="preview-number">${String(index + 1).padStart(2, "0")} / ${escapeHTML(car.category.toUpperCase())}</span>
-                <h3>${escapeHTML(car.name)} <span aria-hidden="true">↗</span></h3>
-                <p>${escapeHTML(car.summary)}</p>
-            </a>`).join("");
+            <article class="machine-preview-card">
+                <a class="machine-preview-link" href="cars.html#catalog-${escapeHTML(car.id)}">
+                    <img src="${escapeHTML(car.image)}" alt="${escapeHTML(car.name)} — collection image" ${dimensionAttributes(car)}>
+                    <span class="preview-number">${String(index + 1).padStart(2, "0")} / ${escapeHTML(car.category.toUpperCase())}</span>
+                    <h3>${escapeHTML(car.name)} <span aria-hidden="true">↗</span></h3>
+                    <p>${escapeHTML(car.summary)}</p>
+                </a>
+                <div class="preview-card-actions">
+                    ${favoriteButton(car)}
+                    <a class="catalog-drive-link" href="test-drive.html?car=${encodeURIComponent(car.id)}">Test Drive ↗</a>
+                </div>
+            </article>`).join("");
+        setFavoriteButtons();
     }
 
     const explorer = document.querySelector("[data-car-explorer]");
@@ -232,6 +345,7 @@
         const drivetrain = explorer.querySelector("[data-car-drivetrain]");
         const gameClass = explorer.querySelector("[data-game-class]");
         const rarity = explorer.querySelector("[data-game-rarity]");
+        const sort = explorer.querySelector("[data-car-sort]");
         const grid = explorer.querySelector("[data-car-grid]");
         const count = explorer.querySelector("[data-car-count]");
         const empty = explorer.querySelector("[data-car-empty]");
@@ -288,6 +402,19 @@
                     && (!gameClass.value || roster?.classes.includes(gameClass.value))
                     && (!rarity.value || roster?.rarity === rarity.value);
             });
+            const numericValue = (value) => Number(String(value ?? "").replace(/,/g, "").match(/\d+(?:\.\d+)?/)?.[0]) || 0;
+            if (sort.value !== "featured") {
+                filtered.sort((a, b) => {
+                    if (sort.value === "year") return numericValue(b.year) - numericValue(a.year);
+                    if (sort.value === "power") return (numericValue(b.power) || numericValue(b.gameRoster?.maxPerf)) - (numericValue(a.power) || numericValue(a.gameRoster?.maxPerf));
+                    const speed = (car) => {
+                        const value = car.topSpeed || "";
+                        const number = numericValue(value) || numericValue(car.gameRoster?.topSpeed);
+                        return /\bmph\b/i.test(String(value)) ? number * 1.60934 : number;
+                    };
+                    return speed(b) - speed(a);
+                });
+            }
             count.textContent = `${filtered.length} ${filtered.length === 1 ? "car" : "cars"}`;
             empty.hidden = filtered.length !== 0;
             grid.innerHTML = filtered.map((car) => `
@@ -313,6 +440,7 @@
                         </dl>
                         <div class="catalog-card-actions">
                             <button class="catalog-button" type="button" data-detail="${escapeHTML(car.id)}">View details</button>
+                            <a class="catalog-drive-link" href="test-drive.html?car=${encodeURIComponent(car.id)}">Drive ↗</a>
                             <label class="compare-choice"><input type="checkbox" data-compare="${escapeHTML(car.id)}" ${selected.has(car.id) ? "checked" : ""}> Compare</label>
                             ${favoriteButton(car)}
                         </div>
@@ -375,17 +503,24 @@
             });
             setFavoriteButtons();
         };
-        [search, category, origin, drivetrain, gameClass, rarity].forEach((control) => control.addEventListener(control === search ? "input" : "change", render));
+        [search, category, origin, drivetrain, gameClass, rarity, sort].filter(Boolean).forEach((control) => control.addEventListener(control === search ? "input" : "change", render));
         compareButton.disabled = true;
         compareButton.addEventListener("click", () => {
             const chosen = [...selected].map(byId).filter(Boolean);
-            compareView.innerHTML = `<table><caption>Side-by-side car comparison</caption><thead><tr><th scope="col">Specification</th>${chosen.map((car) => `<th scope="col">${escapeHTML(car.name)}<button type="button" class="compare-remove" data-remove-compare="${escapeHTML(car.id)}" aria-label="Remove ${escapeHTML(car.name)} from comparison">Remove</button></th>`).join("")}</tr></thead><tbody>${[
+            const comparisonRows = [
                 ["Category", "category"], ["Origin", "origin"], ["Year", "year"], ["Power", "power"], ["Top speed", "topSpeed"], ["Acceleration", "acceleration"], ["Handling", "handling"], ["Drivetrain", "drivetrain"],
                 ["Racing Master class", (car) => car.gameRoster?.classes.join(", ") || "Not listed"],
                 ["Game rarity", (car) => car.gameRoster?.rarity || "Not listed"],
                 ["Game top-speed value", (car) => car.gameRoster ? `${car.gameRoster.topSpeed} (unit not supplied)` : "Not listed"],
                 ["Game maximum performance", (car) => car.gameRoster?.maxPerf ?? "Not listed"]
-            ].map(([label, key]) => `<tr><th scope="row">${label}</th>${chosen.map((car) => `<td>${escapeHTML(typeof key === "function" ? key(car) : car[key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+            ];
+            compareView.innerHTML = `<table><caption>Side-by-side car comparison</caption><thead><tr><th scope="col">Specification</th>${chosen.map((car) => `<th scope="col">${escapeHTML(car.name)}<button type="button" class="compare-remove" data-remove-compare="${escapeHTML(car.id)}" aria-label="Remove ${escapeHTML(car.name)} from comparison">Remove</button></th>`).join("")}</tr></thead><tbody>${comparisonRows.map(([label, key]) => {
+                const values = chosen.map((car) => typeof key === "function" ? key(car) : car[key]);
+                const numeric = values.map((value) => Number(String(value).replace(/,/g, "").match(/\d+(?:\.\d+)?/)?.[0]) || 0);
+                const largest = Math.max(...numeric);
+                const showBars = ["Year", "Power", "Top speed"].includes(label) && largest > 0;
+                return `<tr><th scope="row">${label}</th>${values.map((value, index) => `<td><span>${escapeHTML(value)}</span>${showBars ? `<span class="compare-stat-track" aria-hidden="true"><span style="width:${Math.max(4, numeric[index] / largest * 100)}%"></span></span>` : ""}</td>`).join("")}</tr>`;
+            }).join("")}</tbody></table>`;
             compareView.querySelectorAll("[data-remove-compare]").forEach((button) => button.addEventListener("click", () => {
                 selected.delete(button.dataset.removeCompare);
                 compareButton.disabled = selected.size < 2;
@@ -421,7 +556,51 @@
     if (galleryGrid) {
         const imageDialog = document.querySelector(".image-dialog");
         const filters = document.querySelectorAll("[data-gallery-filter]");
+        const gallerySearch = document.querySelector("[data-gallery-search]");
         const photoCars = cars.filter(hasPhoto);
+        let activeGalleryFilter = "all";
+        let activeImageId = "";
+        let swipeStartX = null;
+        const photoCount = document.querySelector("[data-gallery-photo-count]");
+        if (photoCount) photoCount.textContent = `${photoCars.length} credited photos`;
+
+        const visiblePhotoCards = () => [...galleryGrid.querySelectorAll(".collection-card:not([hidden])")];
+        const showImage = (carId, openDialog = true) => {
+            const car = byId(carId);
+            if (!car) return;
+            activeImageId = carId;
+            const image = imageDialog.querySelector("img");
+            image.src = car.image;
+            image.alt = `${car.name} — collection image`;
+            image.loading = "eager";
+            [image.width, image.height] = dimensionsFor(car);
+            imageDialog.querySelector("p strong").textContent = car.name;
+            imageDialog.querySelector("p span").textContent = `— ${car.category} · ${imageCreditText(car)}`;
+            const story = imageDialog.querySelector("[data-lightbox-story]");
+            story.href = `cars.html#catalog-${car.id}`;
+            story.textContent = `Explore ${car.name} ↗`;
+            if (openDialog && !imageDialog.open) imageDialog.showModal();
+        };
+        const stepImage = (step) => {
+            const cards = visiblePhotoCards();
+            if (!cards.length) return;
+            const current = Math.max(0, cards.findIndex((card) => card.dataset.carId === activeImageId));
+            const next = (current + step + cards.length) % cards.length;
+            showImage(cards[next].dataset.carId, false);
+        };
+        const applyGalleryFilters = () => {
+            const query = gallerySearch?.value.trim().toLocaleLowerCase() || "";
+            let visible = 0;
+            galleryGrid.querySelectorAll(".collection-card").forEach((card) => {
+                const car = byId(card.dataset.carId);
+                const matchesCategory = activeGalleryFilter === "all" || card.dataset.category === activeGalleryFilter;
+                const searchable = `${car?.name || ""} ${car?.category || ""} ${car?.summary || ""}`.toLocaleLowerCase();
+                const show = matchesCategory && (!query || searchable.includes(query));
+                card.hidden = !show;
+                visible += Number(show);
+            });
+            document.querySelector("[data-gallery-empty]").hidden = visible > 0;
+        };
         const renderGallery = () => {
             galleryGrid.innerHTML = photoCars.map((car, index) => `
                 <article class="collection-card collection-card-image" data-category="${escapeHTML(car.category)}" data-car-id="${escapeHTML(car.id)}">
@@ -434,44 +613,52 @@
                         <h3>${escapeHTML(car.name)}</h3>
                         <p>${escapeHTML(car.summary)} <a class="inline-link" href="cars.html#catalog-${escapeHTML(car.id)}">Explore its story ↗</a></p>
                         ${imageCreditMarkup(car)}
+                        <div class="gallery-card-actions">
+                            ${favoriteButton(car)}
+                            <a class="inline-link" href="test-drive.html?car=${encodeURIComponent(car.id)}">Drive this car ↗</a>
+                        </div>
                     </div>
                 </article>`).join("");
-            galleryGrid.querySelectorAll(".image-open").forEach((button) => button.addEventListener("click", () => {
-                const image = button.querySelector("img");
-                const card = button.closest(".collection-card");
-                imageDialog.querySelector("img").src = image.src;
-                imageDialog.querySelector("img").alt = image.alt;
-                imageDialog.querySelector("img").loading = "lazy";
-                [imageDialog.querySelector("img").width, imageDialog.querySelector("img").height] = dimensionsFor(byId(card.dataset.carId));
-                imageDialog.querySelector("p strong").textContent = card.querySelector("h3").textContent;
-                imageDialog.querySelector("p span").textContent = `— ${button.dataset.note}`;
-                imageDialog.showModal();
-            }));
+            galleryGrid.querySelectorAll(".image-open").forEach((button) => button.addEventListener("click", () => showImage(button.closest(".collection-card").dataset.carId)));
             filters.forEach((button) => button.addEventListener("click", () => {
                 filters.forEach((filter) => {
                     const active = filter === button;
                     filter.classList.toggle("is-active", active);
                     filter.setAttribute("aria-pressed", String(active));
                 });
-                let visible = 0;
-                galleryGrid.querySelectorAll(".collection-card").forEach((card) => {
-                    const show = button.dataset.galleryFilter === "all" || card.dataset.category === button.dataset.galleryFilter;
-                    card.hidden = !show;
-                    visible += Number(show);
-                });
-                document.querySelector("[data-gallery-empty]").hidden = visible > 0;
+                activeGalleryFilter = button.dataset.galleryFilter;
+                applyGalleryFilters();
             }));
+            setFavoriteButtons();
         };
         imageDialog.querySelector(".dialog-close").addEventListener("click", () => imageDialog.close());
         imageDialog.addEventListener("keydown", (event) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            imageDialog.close();
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                stepImage(1);
+            } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                stepImage(-1);
+            }
         });
+        imageDialog.querySelectorAll("[data-lightbox-step]").forEach((button) => {
+            button.addEventListener("click", () => stepImage(Number(button.dataset.lightboxStep)));
+        });
+        imageDialog.addEventListener("pointerdown", (event) => {
+            if (event.target.closest("img")) swipeStartX = event.clientX;
+        });
+        imageDialog.addEventListener("pointerup", (event) => {
+            if (swipeStartX === null) return;
+            const delta = event.clientX - swipeStartX;
+            swipeStartX = null;
+            if (Math.abs(delta) > 55) stepImage(delta < 0 ? 1 : -1);
+        });
+        gallerySearch?.addEventListener("input", applyGalleryFilters);
         imageDialog.addEventListener("click", (event) => {
             if (event.target === imageDialog) imageDialog.close();
         });
         renderGallery();
+        applyGalleryFilters();
     }
 
     setFavoriteButtons();
