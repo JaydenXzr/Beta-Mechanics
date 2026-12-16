@@ -7,7 +7,7 @@
     <meta name="description" content="An architecture tour of the Beta Mechanic automotive collection, interactions, and 3D Test Drive.">
     <title>Beta Mechanic | How It's Built</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261216-2">
     <script src="site.js" defer></script>
 </head>
 <body class="site-page guide-page">
@@ -49,7 +49,7 @@
         <section class="architecture-intro">
             <p class="eyebrow">The short version</p>
             <h2>One source of truth.<br><span>Six connected experiences.</span></h2>
-            <p>Each route is a regular HTML page. The collection lives in one data module; page scripts use it for cards, filters, favorites, comparisons, and the cars available in the 3D driver. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
+            <p>Each route is a regular HTML page. The featured garage and the supplied Racing Master roster are kept in shared data scripts; page scripts use them for cards, filters, favorites, comparisons, and vehicle selection. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
         </section>
 
         <section class="architecture-section" aria-labelledby="file-map-title">
@@ -65,7 +65,8 @@
 ├── contact.html        contact form and delivery feedback
 ├── test-drive.html     interactive 3D driving experience
 ├── test1.htm           legacy redirect to Test Drive
-├── cars-data.js        shared car collection records
+├── cars-data.js        featured cars with credited photos and specs
+├── racing-master-cars.js supplied SEA roster data and game stats
 ├── catalog.js          collection, favorites, and dialog interactions
 ├── catalog.css         collection-specific interface
 ├── drive3d.js          Three.js scene and driving controls
@@ -89,7 +90,7 @@
                 <article class="architecture-card">
                     <span class="architecture-number">A</span>
                     <h3>One shared catalog</h3>
-                    <p><code>cars-data.js</code> defines each car's identity, category, origin, drivetrain, specs, handling profile, distinct photo, and photographer/license credit. Pages select from that list rather than maintaining separate copies.</p>
+                    <p><code>cars-data.js</code> defines the featured cars, their distinct credited photos, and editorial specifications. <code>racing-master-cars.js</code> adds the 120 supplied SEA roster entries (119 distinct names; the BMW M3 appears in two classes), including only the game stats provided. Cars without verified photos stay text-first instead of borrowing another vehicle's image.</p>
                 </article>
                 <article class="architecture-card">
                     <span class="architecture-number">B</span>
@@ -109,7 +110,7 @@
                 <p class="eyebrow">03 / Test Drive</p>
                 <h2 id="drive-architecture-title">A live 3D scene, not a video.</h2>
             </div>
-            <p>The Test Drive creates its car, road, lighting, and cameras at runtime with Three.js. Input updates the vehicle's acceleration, braking, steering, and grip; the camera and instrument display follow the selected vehicle. The model is procedural, so no remote model files or credentials are needed.</p>
+            <p>The Test Drive creates its road, lighting, cameras, and current procedural vehicle bodywork at runtime with Three.js. The repository does not yet include a verified redistributable 3D model for any specific catalog car, so the current driving vehicle is not an exact branded model. Only appropriately licensed model files should be added for car-specific game selection.</p>
             <div class="architecture-callout">
                 <strong>Controls</strong>
                 <span>WASD / arrow keys to drive</span>

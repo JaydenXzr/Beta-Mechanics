@@ -133,6 +133,32 @@
     transition: transform 250ms ease;
 }
 
+.catalog-card-no-image {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 22px;
+    background:
+        radial-gradient(ellipse at 82% 18%, rgba(211, 227, 102, 0.18), transparent 40%),
+        linear-gradient(140deg, #253337, #10171b 74%);
+    color: #fff;
+}
+
+.catalog-card-no-image > span {
+    color: #cad792;
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+}
+
+.catalog-card-no-image > strong {
+    max-width: 90%;
+    font-size: clamp(1.2rem, 2vw, 1.65rem);
+    letter-spacing: -0.05em;
+}
+
 .catalog-card:hover .catalog-card-image img {
     transform: scale(1.035);
 }
@@ -300,6 +326,12 @@
 
 .feature-visual[data-aero-mode="absolut"] img {
     object-position: 44% center;
+}
+
+.home-page .site-header {
+    background-image:
+        radial-gradient(ellipse at 78% 42%, rgba(215, 250, 56, 0.1), transparent 31%),
+        linear-gradient(132deg, #10171b 0%, #1c2a2e 58%, #11191d 100%);
 }
 
 .numbers-band [data-spotlight-metric] {
@@ -504,6 +536,10 @@
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 25px;
     align-items: start;
+}
+
+.detail-dialog-layout.no-detail-image {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .detail-dialog-layout > img {

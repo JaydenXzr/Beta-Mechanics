@@ -7,10 +7,11 @@
     <meta name="description" content="Search and compare the Beta Mechanic car collection, from American muscle and hypercars to JDM, electric, track, and rally machines.">
     <title>Beta Mechanic | The Collection</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="catalog.css">
+    <link rel="stylesheet" href="styles.css?v=20261216-2">
+    <link rel="stylesheet" href="catalog.css?v=20261216-3">
     <script src="site.js" defer></script>
     <script src="cars-data.js" defer></script>
+    <script src="racing-master-cars.js" defer></script>
     <script src="catalog.js" defer></script>
 </head>
 <body class="site-page cars-page">
@@ -36,7 +37,7 @@
         <div class="header-showcase">
             <p class="eyebrow"><span class="status-dot"></span> A garage of different philosophies.</p>
             <h1>Pick your<br><span>kind of fast.</span></h1>
-            <p class="showcase-copy">Explore American muscle, hypercars, Japanese performance, European track cars, electric speed, and rally-bred machines. Search the garage and compare what makes each one different.</p>
+            <p class="showcase-copy">Browse the supplied 120-entry Racing Master SEA roster (May 2026), alongside the featured garage. Search by class, rarity, origin, or drivetrain and compare the available game stats.</p>
             <div class="showcase-actions">
                 <a class="button-link button-primary" href="#mustang">Start the tour <span aria-hidden="true">↓</span></a>
                 <a class="text-link" href="gallery.html">View all images <span aria-hidden="true">↗</span></a>
@@ -44,7 +45,7 @@
             <span class="hero-index" aria-hidden="true">03 / 06</span>
         </div>
         <div class="header-meta" aria-label="Feature page index">
-            <span>THE DRIVER / THE COLLECTOR / THE ENGINEER</span><span>TWELVE GARAGE RECORDS</span>
+            <span>THE DRIVER / THE COLLECTOR / THE ENGINEER</span><span data-roster-count>RACING MASTER / SEA</span>
         </div>
     </header>
 
@@ -56,7 +57,7 @@
                         <p class="eyebrow">The Beta Mechanic collection</p>
                         <h2 id="catalog-heading">Find your<br><span>kind of machine.</span></h2>
                     </div>
-                    <p class="catalog-section-intro">Search the garage, narrow it by origin or drivetrain, save favorites, or choose two or three cars for a side-by-side look.</p>
+                    <p class="catalog-section-intro">This page includes the 120 roster entries supplied for the Racing Master SEA server (May 2026), plus the featured garage. In-game top-speed values are shown without units because the source did not specify them.</p>
                 </div>
                 <div class="catalog-controls">
                     <label>Search cars
@@ -70,6 +71,12 @@
                     </label>
                     <label>Drivetrain
                         <select data-car-drivetrain><option value="">All drivetrains</option></select>
+                    </label>
+                    <label>Game class
+                        <select data-game-class><option value="">All game classes</option></select>
+                    </label>
+                    <label>Game rarity
+                        <select data-game-rarity><option value="">All rarities</option></select>
                     </label>
                 </div>
                 <div class="catalog-control-row">

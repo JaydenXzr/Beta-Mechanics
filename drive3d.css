@@ -35,6 +35,16 @@
     padding: 3px;
 }
 
+.drive-model-notice {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-left: 3px solid #87945b;
+    background: rgba(255, 255, 255, 0.48);
+    color: #5e665a;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
 .car-choice {
     min-width: 0;
 }

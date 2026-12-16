@@ -7,10 +7,11 @@
     <meta name="description" content="Configure an interactive Beta Mechanic Test Drive.">
     <title>Beta Mechanic | Test Drive</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="drive3d.css">
+    <link rel="stylesheet" href="styles.css?v=20261216-2">
+    <link rel="stylesheet" href="drive3d.css?v=20261216-3">
     <script src="site.js" defer></script>
     <script src="cars-data.js" defer></script>
+    <script src="racing-master-cars.js" defer></script>
     <script type="module" src="drive3d.js"></script>
 </head>
 <body class="site-page test-drive-page">
@@ -57,6 +58,7 @@
             <div class="drive-grid">
                 <fieldset class="choice-panel">
                     <legend><span>01</span> Choose a machine</legend>
+                    <p class="drive-model-notice" role="note">The driving scene currently uses one procedural 3D vehicle body with different handling profiles. This repository does not yet include verified, car-specific 3D model files.</p>
                     <div class="car-choice-list" id="car-choice-list" aria-live="polite">
                         <p class="drive-loading">Loading the shared car catalog…</p>
                     </div>
