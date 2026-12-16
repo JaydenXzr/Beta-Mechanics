@@ -4,11 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111820">
-    <meta name="description" content="Long-form stories about the Ford Mustang, Bugatti Centodieci, and Koenigsegg Jesko: three different ideas of performance.">
-    <title>Beta Mechanic | Three Cars, Three Stories</title>
+    <meta name="description" content="Search and compare the Beta Mechanic car collection, from American muscle and hypercars to JDM, electric, track, and rally machines.">
+    <title>Beta Mechanic | The Collection</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="catalog.css">
     <script src="site.js" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script src="catalog.js" defer></script>
 </head>
 <body class="site-page cars-page">
     <header class="site-header">
@@ -31,21 +34,79 @@
             </ul>
         </nav>
         <div class="header-showcase">
-            <p class="eyebrow"><span class="status-dot"></span> Three machines. Three philosophies.</p>
+            <p class="eyebrow"><span class="status-dot"></span> A garage of different philosophies.</p>
             <h1>Pick your<br><span>kind of fast.</span></h1>
-            <p class="showcase-copy">A home-grown American icon. A French-built collector's jewel. A Swedish engineering experiment at full volume. Take a closer look at what makes each one matter.</p>
+            <p class="showcase-copy">Explore American muscle, hypercars, Japanese performance, European track cars, electric speed, and rally-bred machines. Search the garage and compare what makes each one different.</p>
             <div class="showcase-actions">
                 <a class="button-link button-primary" href="#mustang">Start the tour <span aria-hidden="true">↓</span></a>
                 <a class="text-link" href="gallery.html">View all images <span aria-hidden="true">↗</span></a>
             </div>
-            <span class="hero-index" aria-hidden="true">04 / 04</span>
+            <span class="hero-index" aria-hidden="true">03 / 06</span>
         </div>
         <div class="header-meta" aria-label="Feature page index">
-            <span>THE DRIVER / THE COLLECTOR / THE ENGINEER</span><span>THREE GARAGE STORIES</span>
+            <span>THE DRIVER / THE COLLECTOR / THE ENGINEER</span><span>TWELVE GARAGE RECORDS</span>
         </div>
     </header>
 
     <main>
+        <section class="catalog-page-section" id="collection" data-car-explorer aria-labelledby="catalog-heading">
+            <div class="content-wrap">
+                <div class="catalog-section-heading">
+                    <div>
+                        <p class="eyebrow">The Beta Mechanic collection</p>
+                        <h2 id="catalog-heading">Find your<br><span>kind of machine.</span></h2>
+                    </div>
+                    <p class="catalog-section-intro">Search the garage, narrow it by origin or drivetrain, save favorites, or choose two or three cars for a side-by-side look.</p>
+                </div>
+                <div class="catalog-controls">
+                    <label>Search cars
+                        <input type="search" data-car-search placeholder="Name, category, origin…" autocomplete="off">
+                    </label>
+                    <label>Category
+                        <select data-car-category><option value="">All categories</option></select>
+                    </label>
+                    <label>Origin
+                        <select data-car-origin><option value="">All origins</option></select>
+                    </label>
+                    <label>Drivetrain
+                        <select data-car-drivetrain><option value="">All drivetrains</option></select>
+                    </label>
+                </div>
+                <div class="catalog-control-row">
+                    <span data-car-count aria-live="polite">Loading cars…</span>
+                    <button class="compare-open" type="button" data-compare-open disabled>Compare selected (0)</button>
+                </div>
+                <p data-catalog-status role="status" aria-live="polite"></p>
+                <div class="catalog-grid" data-car-grid></div>
+                <p class="catalog-empty" data-car-empty hidden>No cars match those filters. Try clearing one or more.</p>
+            </div>
+        </section>
+
+        <dialog class="catalog-dialog" data-detail-dialog aria-labelledby="detail-dialog-title">
+            <div class="catalog-dialog-inner">
+                <button class="dialog-close" type="button" data-dialog-close aria-label="Close car details">×</button>
+                <div class="detail-dialog-layout">
+                    <img src="assets/images/cars/mustang-dark-horse.jpg" alt="Ford Mustang Dark Horse" data-detail-image loading="lazy" width="1400" height="739">
+                    <div>
+                        <p class="eyebrow" data-detail-category></p>
+                        <h2 id="detail-dialog-title" data-detail-title></h2>
+                        <p class="catalog-dialog-copy" data-detail-copy></p>
+                        <a class="image-credit" data-detail-credit href="https://commons.wikimedia.org/w/index.php?curid=137918246" target="_blank" rel="noopener noreferrer">Photo by UltraTech66 · CC BY-SA 4.0</a>
+                        <dl class="detail-specs" data-detail-specs></dl>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog class="catalog-dialog" data-compare-dialog aria-labelledby="compare-dialog-title">
+            <div class="catalog-dialog-inner">
+                <button class="dialog-close" type="button" data-dialog-close aria-label="Close comparison">×</button>
+                <p class="eyebrow">Side by side</p>
+                <h2 id="compare-dialog-title">Compare the details.</h2>
+                <div class="compare-table-wrap" data-compare-view></div>
+            </div>
+        </dialog>
+
         <nav class="car-jumpbar" aria-label="Jump to car profile">
             <a href="#mustang"><span>01</span> Mustang</a>
             <a href="#centodieci"><span>02</span> Centodieci</a>
@@ -59,8 +120,8 @@
                 <p class="dossier-deck">A long hood, a short rear deck, and a name that became a whole category of car.</p>
             </div>
             <figure class="dossier-image">
-                <img src="assets/images/1a15d0025e668-screenshotUrl.jpg" alt="Nighttime Driving Empire scene with American performance cars on a city road">
-                <figcaption><span>GARAGE SNAPSHOT 001</span> A night-run scene from the Driving Empire collection.</figcaption>
+                <img src="assets/images/cars/mustang-dark-horse.jpg" alt="2024 Ford Mustang Dark Horse" loading="lazy" width="1400" height="739">
+                <figcaption><span>GARAGE SNAPSHOT 001</span> Ford Mustang Dark Horse · <a href="https://commons.wikimedia.org/w/index.php?curid=137918246" target="_blank" rel="noopener noreferrer">UltraTech66 · CC BY-SA 4.0</a></figcaption>
             </figure>
             <div class="dossier-body">
                 <div class="dossier-copy">
@@ -116,9 +177,9 @@
                 <h2>Bugatti<br><span>Centodieci.</span></h2>
                 <p class="dossier-deck">A ten-car salute to a chapter of Bugatti history, reimagined with modern hypercar drama.</p>
             </div>
-            <figure class="dossier-image dossier-image-mono">
-                <img src="assets/images/Screenshot_20261022_033338_Racing Master.jpg" alt="Monochrome Racing Master screenshot showing a dramatic hypercar street scene">
-                <figcaption><span>GARAGE SNAPSHOT 002</span> Monochrome mood from the Racing Master collection.</figcaption>
+            <figure class="dossier-image">
+                <img src="assets/images/cars/bugatti-centodieci.jpg" alt="2022 Bugatti Centodieci" loading="lazy" width="1400" height="790">
+                <figcaption><span>GARAGE SNAPSHOT 002</span> Bugatti Centodieci · <a href="https://commons.wikimedia.org/w/index.php?curid=172408447" target="_blank" rel="noopener noreferrer">MrWalkr · CC BY-SA 4.0</a></figcaption>
             </figure>
             <div class="dossier-body">
                 <div class="dossier-copy">
@@ -175,8 +236,8 @@
                 <p class="dossier-deck">A high-revving twin-turbo V8, a nine-speed transmission, and aerodynamics that put the air to work.</p>
             </div>
             <figure class="dossier-image">
-                <img src="assets/images/bl8_jesko_pose.png" alt="Rear view of a white Koenigsegg Jesko with its large aerodynamic wing">
-                <figcaption><span>GARAGE SNAPSHOT 003</span> The Jesko in its natural pose: low, wide, and shaped around airflow.</figcaption>
+                <img src="assets/images/cars/koenigsegg-jesko.jpg" alt="Koenigsegg Jesko displayed at the 2019 Geneva Motor Show" loading="lazy" width="1400" height="782">
+                <figcaption><span>GARAGE SNAPSHOT 003</span> Koenigsegg Jesko · <a href="https://commons.wikimedia.org/w/index.php?curid=77382417" target="_blank" rel="noopener noreferrer">Alexander Migl · CC BY-SA 4.0</a></figcaption>
             </figure>
             <div class="dossier-body">
                 <div class="dossier-copy">
@@ -262,7 +323,7 @@
         <a class="footer-brand" href="index.html">BETA<span>MECHANIC</span></a>
         <p>Made for the love of the drive.</p>
         <nav aria-label="Footer navigation">
-            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a>
+            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a><a href="test-drive.html">Test Drive</a>
         </nav>
         <small>© <span data-year></span> Beta Mechanic. All roads lead somewhere.</small>
     </footer>

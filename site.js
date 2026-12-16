@@ -1,13 +1,21 @@
 document.querySelectorAll(".menu-toggle").forEach((toggle) => {
     const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+    const siteNav = toggle.closest(".site-nav");
 
-    if (!menu) {
+    if (!menu || !siteNav) {
         return;
     }
 
-    const closeMenu = () => {
+    const closeMenu = (restoreFocus = false) => {
+        if (toggle.getAttribute("aria-expanded") !== "true") {
+            return;
+        }
+
         toggle.setAttribute("aria-expanded", "false");
         menu.classList.remove("is-open");
+        if (restoreFocus) {
+            toggle.focus();
+        }
     };
 
     toggle.addEventListener("click", () => {
@@ -22,6 +30,12 @@ document.querySelectorAll(".menu-toggle").forEach((toggle) => {
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
+            closeMenu(true);
+        }
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!siteNav.contains(event.target)) {
             closeMenu();
         }
     });
@@ -31,56 +45,28 @@ document.querySelectorAll("[data-year]").forEach((element) => {
     element.textContent = new Date().getFullYear();
 });
 
-document.querySelectorAll(".favorite-button").forEach((button) => {
-    button.addEventListener("click", () => {
-        const isSaved = button.getAttribute("aria-pressed") === "true";
-        button.setAttribute("aria-pressed", String(!isSaved));
-        button.querySelector("span").textContent = isSaved ? "☆" : "★";
-        button.lastChild.textContent = isSaved ? " Save the Jesko" : " Jesko saved";
-    });
-});
-
-const filterButtons = document.querySelectorAll(".filter-button");
-const collectionCards = document.querySelectorAll(".collection-card");
-
-if (filterButtons.length && collectionCards.length) {
-    const emptyMessage = document.querySelector(".empty-filter");
-
-    filterButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const filter = button.dataset.filter;
-            let visibleCount = 0;
-
-            filterButtons.forEach((filterButton) => {
-                const isActive = filterButton === button;
-                filterButton.classList.toggle("is-active", isActive);
-                filterButton.setAttribute("aria-pressed", String(isActive));
-            });
-
-            collectionCards.forEach((card) => {
-                const isVisible = filter === "all" || card.dataset.category === filter;
-                card.hidden = !isVisible;
-                visibleCount += Number(isVisible);
-            });
-
-            emptyMessage.hidden = visibleCount > 0;
-        });
-    });
-}
-
 const imageDialog = document.querySelector(".image-dialog");
 
 if (imageDialog) {
     document.querySelectorAll(".image-open").forEach((button) => {
         button.addEventListener("click", () => {
             const sourceImage = button.querySelector("img");
-            const cardTitle = button.closest(".collection-card").querySelector("h3");
+            const card = button.closest(".collection-card");
+            const cardTitle = card?.querySelector("h3");
             const dialogImage = imageDialog.querySelector("img");
             const dialogTitle = imageDialog.querySelector("p strong");
+            const dialogNote = imageDialog.querySelector("p span");
+            const note = button.dataset.note
+                || card?.dataset.note
+                || card?.querySelector(".card-kicker")?.textContent.trim()
+                || "Beta Mechanic Gallery";
 
             dialogImage.src = sourceImage.src;
             dialogImage.alt = sourceImage.alt;
-            dialogTitle.textContent = cardTitle.textContent;
+            dialogTitle.textContent = cardTitle?.textContent.trim() || sourceImage.alt;
+            if (dialogNote) {
+                dialogNote.textContent = `— ${note}`;
+            }
             imageDialog.showModal();
         });
     });
@@ -103,13 +89,35 @@ if (contactForm) {
     const messageCount = document.querySelector("#message-count");
     const feedback = document.querySelector("#form-feedback");
     const copyButton = document.querySelector("#copy-message");
+    const emailFallback = document.querySelector("#email-fallback");
+    const submitButton = contactForm.querySelector('[type="submit"]');
+    const recipient = "edegbejayden@gmail.com";
+    const endpoint = `https://formsubmit.co/ajax/${recipient}`;
     let preparedMessage = "";
+
+    const showFeedback = (message, isError = false, includeMessage = false) => {
+        feedback.dataset.error = String(isError);
+        feedback.replaceChildren();
+
+        const summary = document.createElement("p");
+        summary.textContent = message;
+        feedback.append(summary);
+
+        if (includeMessage) {
+            const preview = document.createElement("pre");
+            preview.className = "prepared-message";
+            preview.textContent = preparedMessage;
+            feedback.append(preview);
+        }
+
+        feedback.hidden = false;
+    };
 
     messageField.addEventListener("input", () => {
         messageCount.textContent = String(messageField.value.length);
     });
 
-    contactForm.addEventListener("submit", (event) => {
+    contactForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         if (!contactForm.reportValidity()) {
@@ -124,134 +132,80 @@ if (contactForm) {
             "",
             String(formData.get("message"))
         ].join("\n");
+        const subject = `Beta Mechanic — ${formData.get("topic")}`;
+        const mailto = new URLSearchParams({
+            subject,
+            body: preparedMessage
+        });
+        emailFallback.href = `mailto:${recipient}?${mailto.toString()}`;
+        emailFallback.hidden = true;
+        copyButton.hidden = true;
+        feedback.hidden = true;
 
-        feedback.dataset.error = "false";
-        feedback.textContent = "Your message is prepared below. It has not been sent because this site does not have a message service connected.";
+        const originalButtonContent = submitButton.innerHTML;
+        submitButton.disabled = true;
+        contactForm.setAttribute("aria-busy", "true");
+        submitButton.textContent = "Sending…";
+        showFeedback("Sending your message securely through the email relay.");
 
-        const preview = document.createElement("pre");
-        preview.className = "prepared-message";
-        preview.textContent = preparedMessage;
-        feedback.append(preview);
-        feedback.hidden = false;
-        copyButton.hidden = false;
+        try {
+            if (formData.get("_honey")) {
+                throw new Error("This submission did not pass the spam check.");
+            }
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: formData.get("name"),
+                    email: formData.get("email"),
+                    topic: formData.get("topic"),
+                    message: formData.get("message"),
+                    _subject: subject,
+                    _replyto: formData.get("email"),
+                    _captcha: "false"
+                })
+            });
+            const responseBody = await response.text();
+            let result;
+
+            try {
+                result = JSON.parse(responseBody);
+            } catch {
+                throw new Error("The email relay returned an unreadable response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || `The email relay returned HTTP ${response.status}.`);
+            }
+
+            if (result.success !== true && String(result.success).toLowerCase() !== "true") {
+                throw new Error(result.message || "The email relay did not confirm delivery.");
+            }
+
+            showFeedback(`Message sent to ${recipient}. Thanks for getting in touch.`);
+        } catch (error) {
+            const detail = error instanceof Error ? ` ${error.message}` : " An unexpected delivery error occurred.";
+            showFeedback(`We couldn't deliver your message.${detail} Use either fallback below.`, true, true);
+            emailFallback.hidden = false;
+            copyButton.hidden = false;
+        } finally {
+            submitButton.disabled = false;
+            contactForm.removeAttribute("aria-busy");
+            submitButton.innerHTML = originalButtonContent;
+        }
     });
 
     copyButton.addEventListener("click", async () => {
         try {
             await navigator.clipboard.writeText(preparedMessage);
-            feedback.dataset.error = "false";
-            feedback.firstChild.textContent = "Copied to your clipboard. Your message has not been sent.";
+            showFeedback("Message copied. Open your email app and paste it into a new message.");
         } catch (error) {
-            feedback.dataset.error = "true";
-            feedback.firstChild.textContent = "Clipboard access was blocked. You can select and copy the prepared message shown below.";
+            const detail = error instanceof Error ? ` ${error.message}` : "";
+            showFeedback(`Clipboard access failed.${detail} Select and copy the message below.`, true, true);
         }
     });
-}
-
-const driveStart = document.querySelector("#drive-start");
-
-if (driveStart) {
-    const carChoices = document.querySelectorAll('input[name="car"]');
-    const routeChoices = document.querySelectorAll('input[name="route"]');
-    const resetButton = document.querySelector("#drive-reset");
-    const consoleCar = document.querySelector("#console-car");
-    const consoleRoute = document.querySelector("#console-route");
-    const consoleMode = document.querySelector("#console-mode");
-    const speedValue = document.querySelector("#speed-value");
-    const distanceValue = document.querySelector("#distance-value");
-    const gearValue = document.querySelector("#gear-value");
-    const progressValue = document.querySelector("#drive-progress");
-    const driveStatus = document.querySelector("#drive-status");
-    let driveTimer = null;
-    let progress = 0;
-    let running = false;
-
-    const stopDrive = (message = "PAUSED") => {
-        window.clearInterval(driveTimer);
-        driveTimer = null;
-        running = false;
-        driveStart.classList.remove("is-running");
-        driveStart.innerHTML = '<span aria-hidden="true">●</span> Start engine';
-        driveStatus.textContent = message;
-        if (speedValue) {
-            speedValue.textContent = "000";
-            gearValue.textContent = "N";
-        }
-    };
-
-    const updateSetup = () => {
-        const car = document.querySelector('input[name="car"]:checked');
-        const route = document.querySelector('input[name="route"]:checked');
-
-        if (car) {
-            consoleCar.textContent = car.value;
-            consoleMode.textContent = car.dataset.mode;
-        }
-        if (route) {
-            consoleRoute.textContent = route.value;
-            distanceValue.textContent = route.dataset.distance;
-        }
-        stopDrive("READY");
-        progress = 0;
-        progressValue.style.width = "0";
-    };
-
-    carChoices.forEach((choice) => choice.addEventListener("change", updateSetup));
-    routeChoices.forEach((choice) => choice.addEventListener("change", updateSetup));
-
-    resetButton.addEventListener("click", () => {
-        document.querySelector('input[name="car"][value="Ford Mustang"]').checked = true;
-        document.querySelector('input[name="route"][value="Coastal Run"]').checked = true;
-        updateSetup();
-    });
-
-    driveStart.addEventListener("click", () => {
-        if (running) {
-            stopDrive("PAUSED");
-            return;
-        }
-
-        if (progress >= 100) {
-            progress = 0;
-            progressValue.style.width = "0";
-            distanceValue.textContent = document.querySelector('input[name="route"]:checked').dataset.distance;
-        }
-
-        running = true;
-        driveStart.classList.add("is-running");
-        driveStart.innerHTML = '<span aria-hidden="true">■</span> Pause run';
-        driveStatus.textContent = "DRIVING";
-
-        const car = document.querySelector('input[name="car"]:checked');
-        const route = document.querySelector('input[name="route"]:checked');
-        const routeDistance = Number(route.dataset.distance);
-        const maxSpeed = Number(car.dataset.speed);
-
-        driveTimer = window.setInterval(() => {
-            progress += 1;
-            const eased = Math.sin((progress / 100) * Math.PI * 0.5);
-            const speed = Math.round(maxSpeed * eased);
-            const remaining = routeDistance * (1 - progress / 100);
-            const gear = speed < 20 ? "N" : Math.min(7, Math.max(1, Math.ceil(speed / 36)));
-
-            speedValue.textContent = String(speed).padStart(3, "0");
-            distanceValue.textContent = remaining.toFixed(1);
-            gearValue.textContent = String(gear);
-            progressValue.style.width = `${progress}%`;
-
-            if (progress >= 100) {
-                window.clearInterval(driveTimer);
-                driveTimer = null;
-                running = false;
-                driveStart.classList.remove("is-running");
-                driveStart.innerHTML = '<span aria-hidden="true">↻</span> Run again';
-                driveStatus.textContent = "RUN COMPLETE";
-                speedValue.textContent = "000";
-                gearValue.textContent = "N";
-                distanceValue.textContent = "0.0";
-            }
-        }, 180);
-    });
-
-    updateSetup();
 }

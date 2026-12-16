@@ -8,7 +8,10 @@
     <title>Beta Mechanic | Driven by Detail</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="catalog.css">
     <script src="site.js" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script src="catalog.js" defer></script>
 </head>
 <body class="site-page home-page">
     <header class="site-header">
@@ -38,7 +41,7 @@
                 <a class="button-link button-primary" href="gallery.html">Explore the garage <span aria-hidden="true">↗</span></a>
                 <a class="text-link" href="#our-approach">Discover our approach <span aria-hidden="true">↓</span></a>
             </div>
-            <span class="hero-index" aria-hidden="true">01 / 03</span>
+            <span class="hero-index" aria-hidden="true">01 / 06</span>
         </div>
         <div class="header-meta" aria-label="Site motto">
             <span>BUILT FOR THE BOLD</span><span>EST. FOR THE LOVE OF CARS</span>
@@ -57,24 +60,68 @@
             </div>
         </section>
 
-        <section class="feature-section">
+        <section class="feature-section" data-spotlight aria-label="Car spotlight">
             <div class="feature-visual">
-                <img src="assets/images/bl8_jesko_pose.png" alt="Koenigsegg Jesko, captured in a dramatic studio setting">
-                <span class="image-label">GARAGE NOTE 001</span>
+                <img src="assets/images/cars/koenigsegg-jesko.jpg" alt="Koenigsegg Jesko — collection image" data-spotlight-image loading="lazy" width="1400" height="782">
+                <span class="image-label" data-spotlight-note>GARAGE NOTE 001</span>
             </div>
             <div class="feature-copy">
                 <p class="eyebrow">In the spotlight</p>
-                <h2>Koenigsegg<br>Jesko</h2>
-                <p>A sculpted silhouette with a single-minded purpose. The Jesko turns airflow into part of the design, proving that function can be every bit as striking as form.</p>
-                <a class="arrow-link" href="gallery.html">See the details <span aria-hidden="true">↗</span></a>
+                <h2 data-spotlight-title>Koenigsegg Jesko</h2>
+                <p data-spotlight-summary>A sculpted silhouette with a single-minded purpose. The Jesko turns airflow into part of the design, proving that function can be every bit as striking as form.</p>
+                <a class="image-credit" data-spotlight-credit href="https://commons.wikimedia.org/w/index.php?curid=77382417" target="_blank" rel="noopener noreferrer">Photo by Alexander Migl · CC BY-SA 4.0</a>
+                <div class="aero-mode-switch" data-jesko-modes role="group" aria-label="Jesko aerodynamic configuration" hidden>
+                    <span>Aero configuration</span>
+                    <button type="button" data-aero-mode="attack" aria-pressed="true">Attack</button>
+                    <button type="button" data-aero-mode="absolut" aria-pressed="false">Absolut</button>
+                </div>
+                <a class="arrow-link" data-spotlight-link href="cars.html#catalog-jesko">Explore this car <span aria-hidden="true">↗</span></a>
+                <div class="spotlight-switcher" role="group" aria-label="Choose spotlight car">
+                    <button type="button" data-spotlight-step="-1" aria-label="Previous spotlight car">←</button>
+                    <span data-spotlight-count aria-live="polite">04 / 12</span>
+                    <button type="button" data-spotlight-step="1" aria-label="Next spotlight car">→</button>
+                    <button class="car-favorite" type="button" data-car-favorite="jesko" aria-pressed="false"><span data-favorite-icon aria-hidden="true">☆</span> <span data-favorite-label>Save</span> favorite</button>
+                </div>
             </div>
         </section>
 
-        <section class="numbers-band" aria-label="Jesko quick facts">
-            <div><span class="number-value">V8</span><span class="number-label">Twin-turbo heart</span></div>
-            <div><span class="number-value">E85</span><span class="number-label">Fuel-flex engineering</span></div>
-            <div><span class="number-value">1:1</span><span class="number-label">Power-to-weight target</span></div>
-            <p>Figures vary by specification. We’re here for the engineering story.</p>
+        <section class="numbers-band" aria-label="Spotlight quick facts">
+            <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="2024" aria-hidden="true">2024</span><span class="visually-hidden" data-spotlight-accessible>Model year: 2024.</span><span class="number-label" data-spotlight-label aria-hidden="true">Model year</span></div>
+            <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="Up to 1,600 hp on E85" aria-hidden="true">Up to 1,600 hp on E85</span><span class="visually-hidden" data-spotlight-accessible>Published output: Up to 1,600 hp on E85.</span><span class="number-label" data-spotlight-label aria-hidden="true">Published output</span></div>
+            <div><span class="number-value" data-spotlight-metric data-counter data-counter-target="Rear-wheel drive" aria-hidden="true">Rear-wheel drive</span><span class="visually-hidden" data-spotlight-accessible>Drivetrain: Rear-wheel drive.</span><span class="number-label" data-spotlight-label aria-hidden="true">Drivetrain</span></div>
+            <p>Published figures depend on model, trim, fuel, and conditions.</p>
+        </section>
+
+        <section class="engineering-story" data-engineering-story aria-labelledby="engineering-story-title">
+            <div class="engineering-visual" data-engineering-visual data-chapter="0">
+                <img src="assets/images/cars/koenigsegg-jesko.jpg" alt="Koenigsegg Jesko collection image" loading="lazy" width="1400" height="782" data-engineering-image>
+                <p class="engineering-visual-label" data-engineering-label>Powertrain / 01</p>
+                <div class="engineering-progress">
+                    <span data-engineering-progress>01 / 03</span>
+                    <div class="engineering-progress-track" role="progressbar" aria-label="Engineering story progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" data-engineering-progressbar>
+                        <span data-engineering-progress-fill></span>
+                    </div>
+                </div>
+            </div>
+            <div class="engineering-chapters">
+                <p class="eyebrow">Under the surface</p>
+                <h2 id="engineering-story-title">Engineering is<br><span>a chain reaction.</span></h2>
+                <article class="engineering-chapter is-active" data-engineering-chapter data-visual-label="Powertrain / 01" aria-current="step">
+                    <span class="engineering-chapter-number">01 / POWERTRAIN</span>
+                    <h3>Power is only the beginning.</h3>
+                    <p>The Jesko pairs a twin-turbo V8 with a nine-speed Light Speed Transmission. The story is how the engine, gearing, cooling, and driver inputs work together—not just the headline output.</p>
+                </article>
+                <article class="engineering-chapter" data-engineering-chapter data-visual-label="Airflow / 02">
+                    <span class="engineering-chapter-number">02 / AERODYNAMICS</span>
+                    <h3>One platform, two aero answers.</h3>
+                    <p>Attack prioritizes downforce for track use. Absolut takes a lower-drag approach for high-speed running. The bodywork makes those different goals visible.</p>
+                </article>
+                <article class="engineering-chapter" data-engineering-chapter data-visual-label="Driver / 03">
+                    <span class="engineering-chapter-number">03 / THE DRIVER</span>
+                    <h3>Information belongs within reach.</h3>
+                    <p>Compact displays and controls keep key information close to hand. Great engineering is not only about what a car can do, but how clearly a driver can work with it.</p>
+                </article>
+            </div>
         </section>
 
         <section class="machine-preview content-wrap">
@@ -85,26 +132,7 @@
                 </div>
                 <a class="arrow-link" href="cars.html">Read the full stories <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="machine-preview-grid">
-                <a class="machine-preview-card" href="cars.html#mustang">
-                    <img src="assets/images/1a15d0025e668-screenshotUrl.jpg" alt="Nighttime Driving Empire scene with American performance cars">
-                    <span class="preview-number">01 / AMERICAN ICON</span>
-                    <h3>Ford Mustang <span aria-hidden="true">↗</span></h3>
-                    <p>Long-hood attitude with a story spanning generations.</p>
-                </a>
-                <a class="machine-preview-card" href="cars.html#centodieci">
-                    <img src="assets/images/Screenshot_20261022_033338_Racing Master.jpg" alt="Monochrome racing-game scene with a dramatic hypercar">
-                    <span class="preview-number">02 / FRENCH EXCLUSIVE</span>
-                    <h3>Bugatti Centodieci <span aria-hidden="true">↗</span></h3>
-                    <p>A limited-run tribute connecting modern speed to Bugatti history.</p>
-                </a>
-                <a class="machine-preview-card" href="cars.html#jesko">
-                    <img src="assets/images/bl8_jesko_pose.png" alt="Rear view of the Koenigsegg Jesko in a studio">
-                    <span class="preview-number">03 / SWEDISH ENGINEERING</span>
-                    <h3>Koenigsegg Jesko <span aria-hidden="true">↗</span></h3>
-                    <p>High-speed ambition shaped by relentless aerodynamic thinking.</p>
-                </a>
-            </div>
+            <div class="machine-preview-grid" data-car-preview></div>
         </section>
 
         <section class="garage-section content-wrap">
@@ -113,9 +141,7 @@
                     <p class="eyebrow">Open the hood</p>
                     <h2>Curiosity is<br><span>part of the build.</span></h2>
                 </div>
-                <button class="favorite-button" type="button" aria-pressed="false">
-                    <span aria-hidden="true">☆</span> Save the Jesko
-                </button>
+                <span data-catalog-status role="status" aria-live="polite"></span>
             </div>
             <div class="info-grid">
                 <details class="info-card">
@@ -144,7 +170,7 @@
         <a class="footer-brand" href="index.html">BETA<span>MECHANIC</span></a>
         <p>Made for the love of the drive.</p>
         <nav aria-label="Footer navigation">
-            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a>
+            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a><a href="test-drive.html">Test Drive</a>
         </nav>
         <small>© <span data-year></span> Beta Mechanic. All roads lead somewhere.</small>
     </footer>

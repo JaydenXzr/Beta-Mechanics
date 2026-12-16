@@ -38,7 +38,7 @@
                 <a class="button-link button-primary" href="#message-form">Write a message <span aria-hidden="true">↓</span></a>
                 <a class="text-link" href="gallery.html">Browse the garage <span aria-hidden="true">↗</span></a>
             </div>
-            <span class="hero-index" aria-hidden="true">03 / 03</span>
+            <span class="hero-index" aria-hidden="true">05 / 06</span>
         </div>
         <div class="header-meta" aria-label="Site motto">
             <span>GOOD CARS. GOOD CONVERSATIONS.</span><span>WE'RE ALL EARS</span>
@@ -53,15 +53,16 @@
                 <p>We’re always up for a conversation about great design, interesting engineering, and the cars that make you stop mid-scroll.</p>
                 <div class="contact-note">
                     <span class="note-icon" aria-hidden="true">↗</span>
-                    <div><strong>A note about this form</strong><p>This demo has no message server. You can prepare your note here and copy it to send using your own email app.</p></div>
+                    <div><strong>Messages go to the garage</strong><p>This form delivers messages to edegbejayden@gmail.com using FormSubmit. The first message may require a one-time email confirmation. If delivery is unavailable, you can open your email app or copy the message instead.</p></div>
                 </div>
                 <div class="garage-mascot">
-                    <img src="assets/images/bl8watermark.png" alt="Beta Mechanic garage mascot">
+                    <img src="assets/images/bl8watermark.png" alt="Beta Mechanic garage mascot" width="150" height="150" loading="lazy">
                     <div><span>THE GARAGE CREW</span><strong>Always up for a car story.</strong></div>
                 </div>
             </div>
             <form class="contact-form" id="garage-contact">
                 <div class="form-topline"><span>GARAGE INBOX</span><span>FORM 001</span></div>
+                <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
                 <label for="name">Your name</label>
                 <input id="name" name="name" type="text" placeholder="What should we call you?" autocomplete="name" required>
                 <label for="email">Email address</label>
@@ -76,8 +77,9 @@
                 </select>
                 <label for="message">Your message <span class="character-count"><span id="message-count">0</span> / 600</span></label>
                 <textarea id="message" name="message" rows="6" maxlength="600" placeholder="Tell us what’s on your mind..." required></textarea>
-                <button class="button-link button-primary form-submit" type="submit">Prepare my message <span aria-hidden="true">↗</span></button>
+                <button class="button-link button-primary form-submit" type="submit">Send my message <span aria-hidden="true">↗</span></button>
                 <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
+                <a class="copy-button email-fallback" id="email-fallback" href="mailto:edegbejayden@gmail.com" hidden>Open in your email app</a>
                 <button class="copy-button" id="copy-message" type="button" hidden>Copy prepared message</button>
             </form>
         </section>
@@ -94,7 +96,7 @@
                 </details>
                 <details class="info-card">
                     <summary><span class="card-number">02</span><span>Does this page send my message?</span><span class="summary-icon" aria-hidden="true">+</span></summary>
-                    <p>Not yet. This is a front-end demo with no delivery service connected. The form prepares a message you can copy, but nothing is sent or stored.</p>
+                    <p>Yes. The form sends your name, email, topic, and message to edegbejayden@gmail.com through FormSubmit. Its first-use activation may require a confirmation email. If delivery fails, use the email or copy fallback beneath the form.</p>
                 </details>
                 <details class="info-card">
                     <summary><span class="card-number">03</span><span>Can I share my own car story?</span><span class="summary-icon" aria-hidden="true">+</span></summary>
@@ -108,7 +110,7 @@
         <a class="footer-brand" href="index.html">BETA<span>MECHANIC</span></a>
         <p>Made for the love of the drive.</p>
         <nav aria-label="Footer navigation">
-            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a>
+            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a><a href="test-drive.html">Test Drive</a>
         </nav>
         <small>© <span data-year></span> Beta Mechanic. All roads lead somewhere.</small>
     </footer>

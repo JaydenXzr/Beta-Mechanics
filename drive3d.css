@@ -1,0 +1,329 @@
+.test-drive-page .drive-game-section {
+    padding-bottom: clamp(42px, 7vw, 86px);
+}
+
+.drive-game-stage {
+    isolation: isolate;
+    background: #222c30;
+}
+
+#drive-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: hidden;
+    outline: none;
+    touch-action: pan-y;
+}
+
+#drive-canvas canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#drive-canvas:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--lime);
+}
+
+.car-choice-list {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    max-height: 410px;
+    overflow-y: auto;
+    padding: 3px;
+}
+
+.car-choice {
+    min-width: 0;
+}
+
+.car-choice input:focus-visible + .choice-image {
+    outline: 3px solid #93ad30;
+    outline-offset: 3px;
+}
+
+.choice-image {
+    position: relative;
+    height: clamp(110px, 12vw, 170px);
+}
+
+.choice-image-empty {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    color: #64705e;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.drive-loading {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 20px;
+    color: var(--muted);
+}
+
+.game-error {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 12px;
+    padding: clamp(24px, 6vw, 72px);
+    background: rgba(15, 20, 23, 0.96);
+    color: #fff;
+    font-size: clamp(0.9rem, 2vw, 1.15rem);
+    line-height: 1.7;
+    text-align: center;
+}
+
+.game-error[hidden] {
+    display: none;
+}
+
+.game-hud {
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    max-width: min(100% - 24px, 800px);
+}
+
+.hud-rpm,
+.hud-time {
+    min-width: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(13, 19, 21, 0.78);
+    color: #fff;
+    backdrop-filter: blur(8px);
+}
+
+.hud-rpm span,
+.hud-time span {
+    color: rgba(255, 255, 255, 0.63);
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.hud-rpm strong,
+.hud-time strong {
+    color: #fff;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-intro,
+.game-finish,
+.game-paused {
+    z-index: 3;
+    background: linear-gradient(90deg, rgba(12, 18, 19, 0.76), rgba(12, 18, 19, 0.34), rgba(12, 18, 19, 0.76));
+    backdrop-filter: blur(2px);
+}
+
+.game-paused {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: rgba(12, 18, 19, 0.7);
+    color: #fff;
+    text-align: center;
+}
+
+.game-paused[hidden] {
+    display: none;
+}
+
+.game-paused .eyebrow {
+    margin: 0;
+    color: var(--lime);
+}
+
+.drive-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.camera-picker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.63rem;
+}
+
+.camera-picker select {
+    min-height: 38px;
+    padding: 0 28px 0 11px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 2px;
+    background: #182126;
+    color: #fff;
+    font: inherit;
+}
+
+.drive-pause {
+    white-space: nowrap;
+}
+
+.drive-pause-toggle[hidden] {
+    display: none;
+}
+
+.drive-back-link {
+    width: min(1440px, 100%);
+    margin: 18px auto 0;
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.drive-back-link a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.drive-back-link a:hover,
+.drive-back-link a:focus-visible {
+    color: #71882a;
+    text-decoration: underline;
+}
+
+.drive-control[data-control="handbrake"] {
+    font-size: 0.57rem;
+}
+
+.drive-control:active {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: #111820;
+}
+
+.drive-start:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .drive-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.85fr);
+    }
+
+    .game-controls {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+}
+
+@media (max-width: 680px) {
+    .drive-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .car-choice-list {
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        max-height: 340px;
+    }
+
+    .drive-game-stage {
+        height: min(70svh, 620px);
+        min-height: 390px;
+    }
+
+    .game-hud {
+        top: 8px;
+        left: 8px;
+        gap: 1px;
+        max-width: calc(100% - 16px);
+    }
+
+    .hud-speed,
+    .hud-distance,
+    .hud-gear,
+    .hud-rpm,
+    .hud-time {
+        min-width: 0;
+        padding: 9px 10px;
+    }
+
+    .hud-speed strong {
+        font-size: clamp(1.55rem, 8vw, 2.2rem);
+    }
+
+    .hud-distance strong {
+        font-size: 1.05rem;
+    }
+
+    .hud-rpm strong,
+    .hud-time strong {
+        font-size: 0.85rem;
+    }
+
+    .game-controls {
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .drive-tools {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .desktop-hint {
+        display: none;
+    }
+
+    .touch-controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .drive-control {
+        min-width: 0;
+        min-height: 50px;
+        padding: 0 5px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 900;
+        touch-action: none;
+        user-select: none;
+    }
+
+    .drive-control[data-control="brake"],
+    .drive-control[data-control="handbrake"] {
+        font-size: 0.53rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .car-choice,
+    .car-choice:hover {
+        transition: none;
+        transform: none;
+    }
+}

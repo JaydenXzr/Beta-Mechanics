@@ -8,7 +8,10 @@
     <title>Beta Mechanic | Test Drive</title>
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="drive3d.css">
     <script src="site.js" defer></script>
+    <script src="cars-data.js" defer></script>
+    <script type="module" src="drive3d.js"></script>
 </head>
 <body class="site-page test-drive-page">
     <header class="site-header">
@@ -33,11 +36,11 @@
         <div class="header-showcase">
             <p class="eyebrow"><span class="status-dot"></span> Interactive garage session</p>
             <h1>Choose your<br><span>way to drive.</span></h1>
-            <p class="showcase-copy">Select a machine and a road, then start the virtual run. This is a front-end drive simulator, not a booking or a real vehicle reservation.</p>
-            <span class="hero-index" aria-hidden="true">03 / 03</span>
+            <p class="showcase-copy">Take the wheel in a real-time 3D driving scene. Build speed, brake for bends, and see how far your line can carry you.</p>
+            <span class="hero-index" aria-hidden="true">06 / 06</span>
         </div>
         <div class="header-meta" aria-label="Test Drive status">
-            <span>SELECT / CONFIGURE / DRIVE</span><span>VIRTUAL SESSION 001</span>
+            <span>SELECT / CONFIGURE / DRIVE</span><span>PLAYABLE SESSION 001</span>
         </div>
     </header>
 
@@ -54,22 +57,8 @@
             <div class="drive-grid">
                 <fieldset class="choice-panel">
                     <legend><span>01</span> Choose a machine</legend>
-                    <div class="car-choice-list">
-                        <label class="car-choice">
-                            <input type="radio" name="car" value="Ford Mustang" data-mode="V8 / Muscle" data-speed="168" checked>
-                            <span class="choice-image"><img src="assets/images/1a15d0025e668-screenshotUrl.jpg" alt=""></span>
-                            <span class="choice-copy"><strong>Ford Mustang</strong><small>V8 / Muscle</small></span>
-                        </label>
-                        <label class="car-choice">
-                            <input type="radio" name="car" value="Bugatti Centodieci" data-mode="W16 / Exclusive" data-speed="236">
-                            <span class="choice-image"><img src="assets/images/Screenshot_20261022_033338_Racing Master.jpg" alt=""></span>
-                            <span class="choice-copy"><strong>Bugatti Centodieci</strong><small>W16 / Exclusive</small></span>
-                        </label>
-                        <label class="car-choice">
-                            <input type="radio" name="car" value="Koenigsegg Jesko" data-mode="V8 / Hypercar" data-speed="251">
-                            <span class="choice-image"><img src="assets/images/bl8_jesko_pose.png" alt=""></span>
-                            <span class="choice-copy"><strong>Koenigsegg Jesko</strong><small>V8 / Hypercar</small></span>
-                        </label>
+                    <div class="car-choice-list" id="car-choice-list" aria-live="polite">
+                        <p class="drive-loading">Loading the shared car catalog…</p>
                     </div>
                 </fieldset>
 
@@ -77,15 +66,15 @@
                     <legend><span>02</span> Choose a road</legend>
                     <div class="route-choice-list">
                         <label class="route-choice">
-                            <input type="radio" name="route" value="Coastal Run" data-distance="18.4" checked>
+                            <input type="radio" name="route" value="Coastal Run" checked>
                             <span><strong>Coastal Run</strong><small>18.4 km / flowing</small></span>
                         </label>
                         <label class="route-choice">
-                            <input type="radio" name="route" value="Alpine Pass" data-distance="12.8">
+                            <input type="radio" name="route" value="Alpine Pass">
                             <span><strong>Alpine Pass</strong><small>12.8 km / technical</small></span>
                         </label>
                         <label class="route-choice">
-                            <input type="radio" name="route" value="Night Circuit" data-distance="9.6">
+                            <input type="radio" name="route" value="Night Circuit">
                             <span><strong>Night Circuit</strong><small>9.6 km / precision</small></span>
                         </label>
                     </div>
@@ -93,22 +82,62 @@
             </div>
         </section>
 
-        <section class="drive-console" aria-label="Virtual drive console">
-            <div class="console-stage">
-                <div class="console-status"><span class="status-dot"></span><span id="drive-status">READY</span></div>
-                <div class="console-car">
-                    <p id="console-route">Coastal Run</p>
-                    <h2 id="console-car">Ford Mustang</h2>
-                    <span id="console-mode">V8 / Muscle</span>
+        <section class="drive-game-section" id="drive-game" aria-label="Playable Test Drive">
+            <div class="drive-game-shell">
+                <div class="drive-game-topline">
+                    <p class="eyebrow"><span class="status-dot"></span> <span id="drive-status" role="status" aria-live="polite">ENGINE OFF</span></p>
+                    <span id="game-route-name">COASTAL RUN</span>
                 </div>
-                <div class="console-metrics">
-                    <div><strong id="speed-value">000</strong><span>KM/H</span></div>
-                    <div><strong id="distance-value">18.4</strong><span>KM</span></div>
-                    <div><strong id="gear-value">N</strong><span>GEAR</span></div>
+                <div class="drive-game-stage">
+                    <div id="drive-canvas" tabindex="0" role="application" aria-label="3D driving scene. Use W or the up arrow to accelerate, S or the down arrow to brake, A and D or the left and right arrows to steer, and hold Space for the handbrake. Press P or Escape to pause or resume."></div>
+                    <div class="game-error" id="game-error" role="alert" hidden></div>
+                    <div class="game-hud">
+                        <div class="hud-speed"><strong id="speed-value">000</strong><span>KM/H</span></div>
+                        <div class="hud-distance"><span>DISTANCE</span><strong id="distance-value">0.00</strong><small>KM</small></div>
+                        <div class="hud-gear"><span>GEAR</span><strong id="gear-value">N</strong></div>
+                        <div class="hud-rpm"><span>RPM</span><strong id="rpm-value">0000</strong></div>
+                        <div class="hud-time"><span>TIME</span><strong id="time-value">00:00</strong></div>
+                    </div>
+                    <div class="game-intro" id="game-intro">
+                        <p class="eyebrow">Take the wheel</p>
+                        <h2 id="console-car">Choose a car</h2>
+                        <p id="console-mode">Select a car from the shared catalog to configure your drive.</p>
+                        <button class="drive-start" id="drive-start" type="button"><span aria-hidden="true">▶</span> Start your drive</button>
+                    </div>
+                    <div class="game-finish" id="game-finish" hidden>
+                        <p class="eyebrow">Route complete</p>
+                        <h2>You drove it.</h2>
+                        <p id="finish-copy">Run it back and find a cleaner line.</p>
+                        <button class="drive-start" id="drive-again" type="button">Drive again <span aria-hidden="true">↻</span></button>
+                    </div>
+                    <div class="game-paused" id="game-paused" hidden>
+                        <p class="eyebrow">Session paused</p>
+                        <button class="drive-start" id="drive-resume" type="button">Resume drive</button>
+                    </div>
                 </div>
-                <div class="drive-progress" aria-label="Drive progress"><span id="drive-progress"></span></div>
-                <button class="drive-start" id="drive-start" type="button"><span aria-hidden="true">●</span> Start engine</button>
+                <div class="game-controls">
+                    <div class="drive-tools">
+                        <label class="camera-picker" for="camera-mode">Camera
+                            <select id="camera-mode" aria-label="Camera mode">
+                                <option value="chase">Chase</option>
+                                <option value="hood">Hood</option>
+                                <option value="orbit">Free orbit</option>
+                            </select>
+                        </label>
+                        <button class="drive-pause" id="drive-restart" type="button">Restart</button>
+                    </div>
+                    <div class="desktop-hint"><span>W / ↑</span> throttle <span>S / ↓</span> brake <span>A D / ← →</span> steer <span>SPACE</span> handbrake <span>P / ESC</span> pause / resume</div>
+                    <div class="touch-controls" aria-label="Touch driving controls">
+                        <button type="button" class="drive-control" data-control="left" aria-label="Steer left">←</button>
+                        <button type="button" class="drive-control" data-control="handbrake" aria-label="Hold handbrake">HANDBRAKE</button>
+                        <button type="button" class="drive-control" data-control="brake" aria-label="Hold brake">BRAKE</button>
+                        <button type="button" class="drive-control" data-control="throttle" aria-label="Hold accelerator">GO</button>
+                        <button type="button" class="drive-control" data-control="right" aria-label="Steer right">→</button>
+                    </div>
+                    <button class="drive-pause drive-pause-toggle" id="drive-pause" type="button" hidden>Pause drive <span aria-hidden="true">Ⅱ</span></button>
+                </div>
             </div>
+            <p class="drive-back-link"><a href="index.html">← Back to Beta Mechanic</a></p>
         </section>
     </main>
 
@@ -116,7 +145,7 @@
         <a class="footer-brand" href="index.html">BETA<span>MECHANIC</span></a>
         <p>Made for the love of the drive.</p>
         <nav aria-label="Footer navigation">
-            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a>
+            <a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="cars.html">Cars</a><a href="guide.html">Guide</a><a href="contact.html">Contact</a><a href="test-drive.html">Test Drive</a>
         </nav>
         <small>© <span data-year></span> Beta Mechanic. All roads lead somewhere.</small>
     </footer>
