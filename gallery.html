@@ -10,11 +10,16 @@
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="catalog.css?v=20261216-3">
     <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script type="importmap">
+        {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+    </script>
     <script src="site.js?v=20261216-3" defer></script>
     <script src="cars-data.js" defer></script>
     <script src="racing-master-cars.js" defer></script>
     <script src="garage.js" defer></script>
+    <script src="drive-models.js" defer></script>
     <script src="catalog.js?v=20261216-5" defer></script>
+    <script type="module" src="car-viewer.js"></script>
 </head>
 <body class="site-page gallery-page">
     <header class="site-header">
@@ -75,6 +80,14 @@
             </div>
             <div class="collection-grid" data-gallery-grid></div>
             <p class="empty-filter" data-gallery-empty hidden>No cars in this category yet.</p>
+            <section class="gallery-engineering-lab" aria-label="Interactive engineering studies">
+                <p class="eyebrow">THREE WAYS TO ENGINEER SPEED</p>
+                <div class="engineering-study-grid">
+                    <article class="engineering-study"><button class="spec-graphic" type="button" data-engineering-toggle="engine" aria-pressed="false" aria-label="Animate the engine study"><span class="engine-pulse"><i></i><i></i><i></i><i></i></span><span class="engineering-readout" data-engineering-readout>3,200 RPM</span></button><h3>Powertrain / V8</h3><p>Tap to bring the rev display to life.</p></article>
+                    <article class="engineering-study"><button class="aero-graphic" type="button" data-engineering-toggle="aero" aria-pressed="false" aria-label="Animate airflow around the aero study"><span class="aero-streams"><i></i><i></i><i></i></span><span class="aero-wing"></span><span class="engineering-readout" data-engineering-readout>STILL AIR</span></button><h3>Aerodynamics / Flow</h3><p>Tap to animate the airflow study.</p></article>
+                    <article class="engineering-study"><button class="detail-graphic" type="button" data-engineering-toggle="craft" aria-pressed="false" aria-label="Cycle the craft notes"><span class="craft-label">CRAFT NOTE</span><strong data-engineering-readout>Small details shape character.</strong><span class="craft-cycle">Tap to cycle ↻</span></button><h3>Details / Craft</h3><p>Each tap reveals another garage note.</p></article>
+                </div>
+            </section>
         </section>
 
         <dialog class="image-dialog" aria-label="Enlarged car image">
@@ -84,6 +97,21 @@
             <button class="image-dialog-step image-dialog-next" type="button" data-lightbox-step="1" aria-label="Next image">→</button>
             <p><strong>Ford Mustang Dark Horse</strong> <span>— Beta Mechanic collection image 01</span></p>
             <a class="image-dialog-story" data-lightbox-story href="cars.html#catalog-mustang">View car story ↗</a>
+            <button class="image-dialog-story" type="button" data-lightbox-view>Inspect this car in 3D ↗</button>
+        </dialog>
+
+        <dialog class="car-viewer-dialog" data-car-viewer aria-labelledby="viewer-title">
+            <div class="car-viewer-shell">
+                <header class="car-viewer-header"><div><p class="eyebrow">BETA MECHANIC / 3D STUDIO</p><h2 id="viewer-title" data-viewer-title>Car inspection</h2><p data-viewer-status role="status">Choose a car to begin loading its CC0 model.</p></div><button class="dialog-close" type="button" data-viewer-close aria-label="Close 3D viewer">×</button></header>
+                <div class="car-viewer-stage" data-viewer-stage></div>
+                <div class="car-viewer-toolbar">
+                    <fieldset><legend>Camera</legend><button type="button" data-view-camera="front">Front ¾</button><button type="button" data-view-camera="side">Side</button><button type="button" data-view-camera="rear">Rear</button><button type="button" data-view-camera="top">Top</button></fieldset>
+                    <fieldset><legend>Paint</legend><button type="button" class="viewer-swatch" data-view-paint="#ddd9d0" aria-label="Silver paint"></button><button type="button" class="viewer-swatch" data-view-paint="#7564e8" aria-label="Violet paint"></button><button type="button" class="viewer-swatch" data-view-paint="#d9473f" aria-label="Red paint"></button><button type="button" class="viewer-swatch" data-view-paint="#4b7899" aria-label="Blue paint"></button><button type="button" class="viewer-swatch" data-view-paint="#d7fa38" aria-label="Lime paint"></button></fieldset>
+                    <fieldset><legend>Finish</legend><button type="button" data-view-finish="gloss" aria-pressed="true">Gloss</button><button type="button" data-view-finish="wireframe" aria-pressed="false">Wireframe</button><button type="button" data-view-finish="blueprint" aria-pressed="false">Blueprint</button></fieldset>
+                    <fieldset><legend>Studio</legend><button type="button" data-view-turntable aria-pressed="false">Auto-turntable</button><button type="button" data-view-aero aria-pressed="false">Deploy aero</button><button type="button" data-view-lights aria-pressed="false">Lights</button></fieldset>
+                    <p class="viewer-model-note">Generic Kenney CC0 vehicle model, selected by vehicle category. The preview is an interactive scale model, not a manufacturer CAD model.</p>
+                </div>
+            </div>
         </dialog>
 
         <section class="cta-strip">

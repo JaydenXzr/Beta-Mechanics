@@ -450,6 +450,8 @@
                 button.addEventListener("click", () => {
                     const car = byId(button.dataset.detail);
                     detailDialog.querySelector("[data-detail-title]").textContent = car.name;
+                    const inspect3d = detailDialog.querySelector("[data-detail-view]");
+                    if (inspect3d) inspect3d.dataset.viewCar = car.id;
                     detailDialog.querySelector("[data-detail-copy]").textContent = car.description;
                     const detailImage = detailDialog.querySelector("[data-detail-image]");
                     detailImage.hidden = !hasPhoto(car);
@@ -569,6 +571,7 @@
             const car = byId(carId);
             if (!car) return;
             activeImageId = carId;
+            imageDialog.dataset.activeCar = carId;
             const image = imageDialog.querySelector("img");
             image.src = car.image;
             image.alt = `${car.name} — collection image`;
@@ -614,6 +617,7 @@
                         <p>${escapeHTML(car.summary)} <a class="inline-link" href="cars.html#catalog-${escapeHTML(car.id)}">Explore its story ↗</a></p>
                         ${imageCreditMarkup(car)}
                         <div class="gallery-card-actions">
+                            <button class="gallery-view-3d" type="button" data-view-car="${escapeHTML(car.id)}">Inspect 360°</button>
                             ${favoriteButton(car)}
                             <a class="inline-link" href="test-drive.html?car=${encodeURIComponent(car.id)}">Drive this car ↗</a>
                         </div>
@@ -654,6 +658,20 @@
             if (Math.abs(delta) > 55) stepImage(delta < 0 ? 1 : -1);
         });
         gallerySearch?.addEventListener("input", applyGalleryFilters);
+        const craftNotes = ["Small details shape character.", "Good controls make speed feel clear.", "Every surface has a job to do."];
+        let craftNoteIndex = 0;
+        document.querySelectorAll("[data-engineering-toggle]").forEach((button) => button.addEventListener("click", () => {
+            const active = button.getAttribute("aria-pressed") !== "true";
+            button.setAttribute("aria-pressed", String(active));
+            button.classList.toggle("is-active", active);
+            const readout = button.querySelector("[data-engineering-readout]");
+            if (button.dataset.engineeringToggle === "engine") readout.textContent = active ? "7,200 RPM" : "3,200 RPM";
+            if (button.dataset.engineeringToggle === "aero") readout.textContent = active ? "AIRFLOW / ACTIVE" : "STILL AIR";
+            if (button.dataset.engineeringToggle === "craft") {
+                craftNoteIndex = (craftNoteIndex + 1) % craftNotes.length;
+                readout.textContent = craftNotes[craftNoteIndex];
+            }
+        }));
         imageDialog.addEventListener("click", (event) => {
             if (event.target === imageDialog) imageDialog.close();
         });

@@ -10,11 +10,16 @@
     <link rel="stylesheet" href="styles.css?v=20261216-3">
     <link rel="stylesheet" href="catalog.css?v=20261216-3">
     <link rel="stylesheet" href="redesign.css?v=20261216-13">
+    <script type="importmap">
+        {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+    </script>
     <script src="site.js?v=20261216-3" defer></script>
     <script src="cars-data.js" defer></script>
     <script src="racing-master-cars.js" defer></script>
     <script src="garage.js" defer></script>
+    <script src="drive-models.js" defer></script>
     <script src="catalog.js?v=20261216-5" defer></script>
+    <script type="module" src="car-viewer.js"></script>
 </head>
 <body class="site-page cars-page">
     <header class="site-header">
@@ -109,6 +114,7 @@
                         <h2 id="detail-dialog-title" data-detail-title></h2>
                         <p class="catalog-dialog-copy" data-detail-copy></p>
                         <a class="image-credit" data-detail-credit href="https://commons.wikimedia.org/w/index.php?curid=137918246" target="_blank" rel="noopener noreferrer">Photo by UltraTech66 · CC BY-SA 4.0</a>
+                        <button class="catalog-button detail-view-3d" type="button" data-view-car="mustang" data-detail-view>Inspect 3D model ↗</button>
                         <dl class="detail-specs" data-detail-specs></dl>
                     </div>
                 </div>
@@ -121,6 +127,20 @@
                 <p class="eyebrow">Side by side</p>
                 <h2 id="compare-dialog-title">Compare the details.</h2>
                 <div class="compare-table-wrap" data-compare-view></div>
+            </div>
+        </dialog>
+
+        <dialog class="car-viewer-dialog" data-car-viewer aria-labelledby="viewer-title">
+            <div class="car-viewer-shell">
+                <header class="car-viewer-header"><div><p class="eyebrow">BETA MECHANIC / 3D STUDIO</p><h2 id="viewer-title" data-viewer-title>Car inspection</h2><p data-viewer-status role="status">Choose a car to begin loading its CC0 model.</p></div><button class="dialog-close" type="button" data-viewer-close aria-label="Close 3D viewer">×</button></header>
+                <div class="car-viewer-stage" data-viewer-stage></div>
+                <div class="car-viewer-toolbar">
+                    <fieldset><legend>Camera</legend><button type="button" data-view-camera="front">Front ¾</button><button type="button" data-view-camera="side">Side</button><button type="button" data-view-camera="rear">Rear</button><button type="button" data-view-camera="top">Top</button></fieldset>
+                    <fieldset><legend>Paint</legend><button type="button" class="viewer-swatch" data-view-paint="#ddd9d0" aria-label="Silver paint"></button><button type="button" class="viewer-swatch" data-view-paint="#7564e8" aria-label="Violet paint"></button><button type="button" class="viewer-swatch" data-view-paint="#d9473f" aria-label="Red paint"></button><button type="button" class="viewer-swatch" data-view-paint="#4b7899" aria-label="Blue paint"></button><button type="button" class="viewer-swatch" data-view-paint="#d7fa38" aria-label="Lime paint"></button></fieldset>
+                    <fieldset><legend>Finish</legend><button type="button" data-view-finish="gloss" aria-pressed="true">Gloss</button><button type="button" data-view-finish="wireframe" aria-pressed="false">Wireframe</button><button type="button" data-view-finish="blueprint" aria-pressed="false">Blueprint</button></fieldset>
+                    <fieldset><legend>Studio</legend><button type="button" data-view-turntable aria-pressed="false">Auto-turntable</button><button type="button" data-view-aero aria-pressed="false">Deploy aero</button><button type="button" data-view-lights aria-pressed="false">Lights</button></fieldset>
+                    <p class="viewer-model-note">Generic Kenney CC0 vehicle model, selected by vehicle category. The preview is an interactive scale model, not a manufacturer CAD model.</p>
+                </div>
             </div>
         </dialog>
 
