@@ -2623,12 +2623,12 @@ summary {
 }
 
 .site-page .site-nav {
-    position: fixed;
+    position: relative;
     z-index: 20;
-    top: 0;
-    right: 0;
-    left: 0;
-    width: 100%;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: min(1280px, 100%);
     min-height: 88px;
     margin: 0 auto;
     padding-right: clamp(24px, 5vw, 76px);

@@ -463,6 +463,11 @@
             }));
         };
         imageDialog.querySelector(".dialog-close").addEventListener("click", () => imageDialog.close());
+        imageDialog.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            imageDialog.close();
+        });
         imageDialog.addEventListener("click", (event) => {
             if (event.target === imageDialog) imageDialog.close();
         });
