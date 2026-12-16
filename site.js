@@ -147,3 +147,111 @@ if (contactForm) {
         }
     });
 }
+
+const driveStart = document.querySelector("#drive-start");
+
+if (driveStart) {
+    const carChoices = document.querySelectorAll('input[name="car"]');
+    const routeChoices = document.querySelectorAll('input[name="route"]');
+    const resetButton = document.querySelector("#drive-reset");
+    const consoleCar = document.querySelector("#console-car");
+    const consoleRoute = document.querySelector("#console-route");
+    const consoleMode = document.querySelector("#console-mode");
+    const speedValue = document.querySelector("#speed-value");
+    const distanceValue = document.querySelector("#distance-value");
+    const gearValue = document.querySelector("#gear-value");
+    const progressValue = document.querySelector("#drive-progress");
+    const driveStatus = document.querySelector("#drive-status");
+    let driveTimer = null;
+    let progress = 0;
+    let running = false;
+
+    const stopDrive = (message = "PAUSED") => {
+        window.clearInterval(driveTimer);
+        driveTimer = null;
+        running = false;
+        driveStart.classList.remove("is-running");
+        driveStart.innerHTML = '<span aria-hidden="true">●</span> Start engine';
+        driveStatus.textContent = message;
+        if (speedValue) {
+            speedValue.textContent = "000";
+            gearValue.textContent = "N";
+        }
+    };
+
+    const updateSetup = () => {
+        const car = document.querySelector('input[name="car"]:checked');
+        const route = document.querySelector('input[name="route"]:checked');
+
+        if (car) {
+            consoleCar.textContent = car.value;
+            consoleMode.textContent = car.dataset.mode;
+        }
+        if (route) {
+            consoleRoute.textContent = route.value;
+            distanceValue.textContent = route.dataset.distance;
+        }
+        stopDrive("READY");
+        progress = 0;
+        progressValue.style.width = "0";
+    };
+
+    carChoices.forEach((choice) => choice.addEventListener("change", updateSetup));
+    routeChoices.forEach((choice) => choice.addEventListener("change", updateSetup));
+
+    resetButton.addEventListener("click", () => {
+        document.querySelector('input[name="car"][value="Ford Mustang"]').checked = true;
+        document.querySelector('input[name="route"][value="Coastal Run"]').checked = true;
+        updateSetup();
+    });
+
+    driveStart.addEventListener("click", () => {
+        if (running) {
+            stopDrive("PAUSED");
+            return;
+        }
+
+        if (progress >= 100) {
+            progress = 0;
+            progressValue.style.width = "0";
+            distanceValue.textContent = document.querySelector('input[name="route"]:checked').dataset.distance;
+        }
+
+        running = true;
+        driveStart.classList.add("is-running");
+        driveStart.innerHTML = '<span aria-hidden="true">■</span> Pause run';
+        driveStatus.textContent = "DRIVING";
+
+        const car = document.querySelector('input[name="car"]:checked');
+        const route = document.querySelector('input[name="route"]:checked');
+        const routeDistance = Number(route.dataset.distance);
+        const maxSpeed = Number(car.dataset.speed);
+
+        driveTimer = window.setInterval(() => {
+            progress += 1;
+            const eased = Math.sin((progress / 100) * Math.PI * 0.5);
+            const speed = Math.round(maxSpeed * eased);
+            const remaining = routeDistance * (1 - progress / 100);
+            const gear = speed < 20 ? "N" : Math.min(7, Math.max(1, Math.ceil(speed / 36)));
+
+            speedValue.textContent = String(speed).padStart(3, "0");
+            distanceValue.textContent = remaining.toFixed(1);
+            gearValue.textContent = String(gear);
+            progressValue.style.width = `${progress}%`;
+
+            if (progress >= 100) {
+                window.clearInterval(driveTimer);
+                driveTimer = null;
+                running = false;
+                driveStart.classList.remove("is-running");
+                driveStart.innerHTML = '<span aria-hidden="true">↻</span> Run again';
+                driveStatus.textContent = "RUN COMPLETE";
+                speedValue.textContent = "000";
+                gearValue.textContent = "N";
+                distanceValue.textContent = "0.0";
+            }
+        }, 180);
+    });
+
+    updateSetup();
+}

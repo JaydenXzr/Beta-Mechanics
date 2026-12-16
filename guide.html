@@ -27,7 +27,7 @@
                 <li><a href="cars.html">Cars</a></li>
                 <li><a href="guide.html" aria-current="page">Guide</a></li>
                 <li><a href="contact.html">Contact</a></li>
-                <li><a class="nav-cta" href="test1.htm">Test Drive</a></li>
+                <li><a class="nav-cta" href="test-drive.html">Test Drive</a></li>
             </ul>
         </nav>
         <div class="header-showcase guide-hero">
@@ -88,7 +88,8 @@
 ├── cars.html        three long car stories
 ├── contact.html     contact form demo
 ├── guide.html       this tutorial
-├── test1.htm        existing test page
+├── test1.htm        legacy redirect
+├── test-drive.html  interactive Test Drive
 ├── styles.css       shared site styles
 ├── site.js          shared interactions
 └── assets/
@@ -103,7 +104,7 @@
                     <li><strong>Add JavaScript only where needed.</strong><span>Static text needs no JavaScript. Use it for a click action such as opening the menu.</span></li>
                     <li><strong>Test at two sizes.</strong><span>Check a wide desktop and a narrow phone viewport. A page that looks good only at one width is not finished.</span></li>
                 </ol>
-                <p>The existing <code>test1.htm</code> is separate. The newer pages use <code>class="site-page"</code>; the CSS uses that class to apply the newer design only to the main site pages.</p>
+                <p>The legacy <code>test1.htm</code> redirects to <code>test-drive.html</code>. The newer pages use <code>class="site-page"</code>; the Test Drive also uses <code>test-drive-page</code> for page-specific styling.</p>
             </section>
 
             <section class="guide-section" id="page-shell">
@@ -180,7 +181,7 @@
             &lt;li&gt;&lt;a href="guide.html"&gt;Guide&lt;/a&gt;&lt;/li&gt;
             &lt;li&gt;&lt;a href="contact.html"&gt;Contact&lt;/a&gt;&lt;/li&gt;
             &lt;li&gt;
-                &lt;a class="nav-cta" href="test1.htm"&gt;Test Drive&lt;/a&gt;
+                &lt;a class="nav-cta" href="test-drive.html"&gt;Test Drive&lt;/a&gt;
             &lt;/li&gt;
         &lt;/ul&gt;
     &lt;/nav&gt;
