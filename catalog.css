@@ -318,9 +318,11 @@
 
 .engineering-visual {
     position: sticky;
-    top: 28px;
-    height: min(72vh, 640px);
-    min-height: 390px;
+    top: calc(var(--site-nav-height, 92px) + 20px);
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: min(72vh, 640px);
     aspect-ratio: 8 / 5;
     align-self: start;
     overflow: hidden;

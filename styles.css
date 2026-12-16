@@ -2605,6 +2605,7 @@ summary {
     --lime: #d7fa38;
     --deep: #11191d;
     --line: rgba(23, 29, 32, 0.13);
+    --site-nav-height: 92px;
     background: var(--paper);
     font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
