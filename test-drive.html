@@ -9,9 +9,16 @@
     <link rel="icon" href="assets/images/bl8watermark.png" type="image/png">
     <link rel="stylesheet" href="styles.css?v=20261216-2">
     <link rel="stylesheet" href="drive3d.css?v=20261216-3">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+            }
+        }
+    </script>
     <script src="site.js" defer></script>
-    <script src="cars-data.js" defer></script>
-    <script src="racing-master-cars.js" defer></script>
+    <script src="drive-models.js" defer></script>
     <script type="module" src="drive3d.js"></script>
 </head>
 <body class="site-page test-drive-page">
@@ -58,9 +65,9 @@
             <div class="drive-grid">
                 <fieldset class="choice-panel">
                     <legend><span>01</span> Choose a machine</legend>
-                    <p class="drive-model-notice" role="note">The driving scene currently uses one procedural 3D vehicle body with different handling profiles. This repository does not yet include verified, car-specific 3D model files.</p>
+                    <p class="drive-model-notice" role="note">Choose from four distinct generic CC0 3D models by Kenney. They are not branded as specific cars in the collection; each uses its own driving tune.</p>
                     <div class="car-choice-list" id="car-choice-list" aria-live="polite">
-                        <p class="drive-loading">Loading the shared car catalog…</p>
+                        <p class="drive-loading">Loading CC0 3D car models…</p>
                     </div>
                 </fieldset>
 
@@ -103,7 +110,7 @@
                     <div class="game-intro" id="game-intro">
                         <p class="eyebrow">Take the wheel</p>
                         <h2 id="console-car">Choose a car</h2>
-                        <p id="console-mode">Select a car from the shared catalog to configure your drive.</p>
+                        <p id="console-mode">Choose a generic CC0 3D model to configure your drive.</p>
                         <button class="drive-start" id="drive-start" type="button"><span aria-hidden="true">▶</span> Start your drive</button>
                     </div>
                     <div class="game-finish" id="game-finish" hidden>

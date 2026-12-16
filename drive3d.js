@@ -10,18 +10,40 @@ const showFailure = (message) => {
 };
 
 let THREE;
+let GLTFLoader;
 try {
-    THREE = await import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js");
+    const [threeModule, loaderModule] = await Promise.all([
+        import("three"),
+        import("three/addons/loaders/GLTFLoader.js")
+    ]);
+    THREE = threeModule;
+    GLTFLoader = loaderModule.GLTFLoader;
 } catch (error) {
-    showFailure(`The 3D engine could not be loaded from the CDN. Check your connection and reload. ${error.message}`);
+    showFailure(`The 3D engine or model loader could not be loaded. Check your connection and reload. ${error.message}`);
 }
 
-if (THREE) {
-    const catalog = Array.isArray(window.BETA_CARS) ? window.BETA_CARS : [];
-    const usableCars = catalog.filter((car) => car && car.id != null && car.name);
+if (THREE && GLTFLoader) {
+    const usableCars = (Array.isArray(window.BETA_DRIVE_MODELS) ? window.BETA_DRIVE_MODELS : [])
+        .filter((model) => model && model.id && model.name && model.model && model.tuning);
+    const loadedModels = new Map();
+    let modelLoadError = "";
+    if (usableCars.length) {
+        try {
+            const loader = new GLTFLoader();
+            await Promise.all(usableCars.map(async (model) => {
+                const gltf = await loader.loadAsync(model.model);
+                loadedModels.set(model.id, gltf.scene);
+            }));
+        } catch (error) {
+            modelLoadError = error.message;
+            usableCars.length = 0;
+        }
+    }
 
     if (!usableCars.length) {
-        showFailure("The shared car catalog is unavailable. Check that cars-data.js loaded, then reload this page.");
+        showFailure(modelLoadError
+            ? `The licensed 3D car models could not be loaded. ${modelLoadError}`
+            : "No verified CC0 3D car models are configured. Check drive-models.js and reload this page.");
     } else {
         const sceneHost = stage;
         const status = document.querySelector("#drive-status");
@@ -94,43 +116,18 @@ if (THREE) {
         let lastPointerY = 0;
         let braking = false;
 
-        const parseNumbers = (value) => {
-            if (typeof value === "number") {
-                return Number.isFinite(value) ? [value] : [];
-            }
-            return String(value ?? "").match(/\d[\d,.]*/g)?.map((part) => Number(part.replaceAll(",", ""))).filter(Number.isFinite) ?? [];
-        };
-
-        const metric = (value, fallback, useLast = false) => {
-            const values = parseNumbers(value);
-            return values.length ? values[useLast ? values.length - 1 : 0] : fallback;
-        };
-
         const selectedCarData = () => {
             const chosen = carRadios.find((input) => input.checked);
             return usableCars.find((item) => String(item.id) === chosen?.value) ?? usableCars[0];
         };
 
         const vehicleProfile = (data) => {
-            const power = metric(data.power, 400);
-            const estimatedTopSpeed = 180 + Math.sqrt(power) * 4.5;
-            const topSpeed = Math.max(100, Math.min(480, metric(data.topSpeed, estimatedTopSpeed)));
-            const accelerationText = String(data.acceleration ?? "");
-            const reportedAcceleration = metric(accelerationText, 5, true);
-            const accelerationTime = Math.max(1.5, Math.min(15,
-                reportedAcceleration * (/0\s*[-–]\s*60\s*mph/i.test(accelerationText) ? 1.42 : 1)
-            ));
-            const handlingText = String(data.handling ?? "").toLowerCase();
-            const handlingFallback = /track|precision|balanced|rally|torque control|rear-biased|chassis/.test(handlingText)
-                ? 7
-                : /straight-line|wide|substantial|high-speed stability/.test(handlingText) ? 5.2 : 6;
-            const handling = Math.max(1, Math.min(10, metric(data.handling, handlingFallback)));
-            const powerAssist = Math.max(0.7, Math.min(1.35, power / 500));
-            const tractionAssist = /all-wheel/i.test(String(data.drivetrain ?? "")) ? 1.06 : 1;
-            const acceleration = Math.max(2.4, Math.min(7.5,
-                (100 / accelerationTime / 3.6) * 0.88 * powerAssist * tractionAssist
-            ));
-            return { topSpeed, acceleration, handling };
+            const tuning = data.tuning;
+            return {
+                topSpeed: THREE.MathUtils.clamp(Number(tuning.topSpeedKph) || 220, 100, 480),
+                acceleration: THREE.MathUtils.clamp(Number(tuning.acceleration) || 4, 2.4, 7.5),
+                handling: THREE.MathUtils.clamp(Number(tuning.handling) || 6, 1, 10)
+            };
         };
 
         const renderCarChoices = () => {
@@ -147,9 +144,7 @@ if (THREE) {
                 imageFrame.className = "choice-image";
                 if (data.image) {
                     const image = document.createElement("img");
-                    image.src = data.image.toLowerCase().includes("racing master")
-                        ? "assets/images/racing-master-screenshot.jpg"
-                        : data.image;
+                    image.src = data.image;
                     image.alt = "";
                     image.loading = "lazy";
                     [image.width, image.height] = data.imageDimensions || [640, 400];
@@ -163,7 +158,7 @@ if (THREE) {
                 const title = document.createElement("strong");
                 title.textContent = data.name;
                 const detail = document.createElement("small");
-                detail.textContent = [data.category, data.drivetrain].filter(Boolean).join(" / ") || "Road car";
+                detail.textContent = [data.category, data.source].filter(Boolean).join(" / ");
                 copy.append(title, detail);
                 label.append(input, imageFrame, copy);
                 carList.append(label);
@@ -354,66 +349,77 @@ if (THREE) {
             }
         };
 
-        const addWheel = (parent, x, z, wheelMaterial, hubMaterial, frontWheels) => {
-            const steeringPivot = new THREE.Group();
-            steeringPivot.position.set(x, 0.39, z);
-            const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.3, 20), wheelMaterial);
-            tire.rotation.z = Math.PI / 2;
-            tire.castShadow = true;
-            tire.receiveShadow = true;
-            steeringPivot.add(tire);
-            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.315, 16), hubMaterial);
-            hub.rotation.z = Math.PI / 2;
-            steeringPivot.add(hub);
-            const wheel = { pivot: steeringPivot, tire, frontWheels };
-            parent.add(steeringPivot);
-            return wheel;
+        const disposeModelMaterials = (root) => {
+            const materials = new Set();
+            root.traverse((object) => {
+                const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+                objectMaterials.filter(Boolean).forEach((material) => materials.add(material));
+            });
+            materials.forEach((material) => material.dispose());
         };
 
         const buildCar = (data) => {
             if (car) {
                 scene.remove(car.group);
-                disposeObject(car.group);
+                disposeModelMaterials(car.modelRoot);
+                car.brakeMeshes.forEach((mesh) => mesh.geometry.dispose());
+                car.brakeLights[0].dispose();
             }
-            const paint = new THREE.MeshStandardMaterial({
-                color: data.color || "#c0c6c1",
-                metalness: 0.67,
-                roughness: 0.26
-            });
-            const darkPaint = new THREE.MeshStandardMaterial({ color: 0x172125, metalness: 0.42, roughness: 0.3 });
-            const glass = new THREE.MeshPhysicalMaterial({ color: 0x18272e, metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.86 });
-            const tireMaterial = new THREE.MeshStandardMaterial({ color: 0x111416, roughness: 0.9 });
-            const hubMaterial = new THREE.MeshStandardMaterial({ color: 0xaab2b0, metalness: 0.85, roughness: 0.24 });
-            const brakeMaterial = new THREE.MeshStandardMaterial({ color: 0x540d0b, emissive: 0x220100 });
-            const headlightMaterial = new THREE.MeshStandardMaterial({ color: 0xf6e9c2, emissive: 0xffd77b, emissiveIntensity: 1.2 });
+
             const group = new THREE.Group();
             const shell = new THREE.Group();
+            const modelRoot = loadedModels.get(data.id).clone(true);
+            const wheels = [];
+            modelRoot.traverse((object) => {
+                if (!object.isMesh) return;
+                object.castShadow = true;
+                object.receiveShadow = true;
+                object.material = Array.isArray(object.material)
+                    ? object.material.map((material) => material.clone())
+                    : object.material.clone();
+                if (/wheel-/i.test(object.name)) {
+                    wheels.push({
+                        pivot: object,
+                        tire: object,
+                        frontWheels: /wheel-front/i.test(object.name)
+                    });
+                }
+            });
+
+            const bounds = new THREE.Box3().setFromObject(modelRoot);
+            const size = bounds.getSize(new THREE.Vector3());
+            const center = bounds.getCenter(new THREE.Vector3());
+            const scale = 2 / size.x;
+            modelRoot.scale.setScalar(scale);
+            modelRoot.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+            shell.add(modelRoot);
             group.add(shell);
-            makeBox(shell, [2.05, 0.55, 4.5], [0, 0.65, 0], paint);
-            makeBox(shell, [1.73, 0.15, 1.05], [0, 0.99, 1.38], paint);
-            makeBox(shell, [1.58, 0.62, 1.9], [0, 1.13, -0.05], darkPaint);
-            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.66), glass);
-            cabin.position.set(0, 1.17, -0.05);
-            cabin.castShadow = true;
-            shell.add(cabin);
-            makeBox(shell, [1.82, 0.16, 0.44], [0, 0.85, -1.84], darkPaint);
-            makeBox(shell, [2.08, 0.1, 0.52], [0, 0.74, 2.18], darkPaint);
-            const rearSpoiler = makeBox(shell, [2.1, 0.09, 0.36], [0, 1.17, -2.05], paint);
-            rearSpoiler.position.y = 1.2;
-            const leftBrake = makeBox(shell, [0.58, 0.12, 0.055], [-0.62, 0.75, -2.27], brakeMaterial);
-            const rightBrake = makeBox(shell, [0.58, 0.12, 0.055], [0.62, 0.75, -2.27], brakeMaterial);
-            makeBox(shell, [0.38, 0.12, 0.055], [-0.7, 0.76, 2.27], headlightMaterial);
-            makeBox(shell, [0.38, 0.12, 0.055], [0.7, 0.76, 2.27], headlightMaterial);
-            const wheels = [
-                addWheel(shell, -1.03, 1.38, tireMaterial, hubMaterial, true),
-                addWheel(shell, 1.03, 1.38, tireMaterial, hubMaterial, true),
-                addWheel(shell, -1.03, -1.42, tireMaterial, hubMaterial, false),
-                addWheel(shell, 1.03, -1.42, tireMaterial, hubMaterial, false)
-            ];
+
+            const bodyWidth = size.x * scale;
+            const bodyLength = size.z * scale;
+            const bodyHeight = size.y * scale;
+            const brakeMaterial = new THREE.MeshStandardMaterial({ color: 0x540d0b, emissive: 0x220100 });
+            const leftBrake = makeBox(
+                shell,
+                [bodyWidth * 0.18, bodyHeight * 0.07, 0.05],
+                [-bodyWidth * 0.28, bodyHeight * 0.42, -bodyLength / 2],
+                brakeMaterial
+            );
+            const rightBrake = makeBox(
+                shell,
+                [bodyWidth * 0.18, bodyHeight * 0.07, 0.05],
+                [bodyWidth * 0.28, bodyHeight * 0.42, -bodyLength / 2],
+                brakeMaterial
+            );
             scene.add(group);
-            car = { group, shell, wheels, brakeLights: [leftBrake.material, rightBrake.material] };
-            car.leftBrakeMesh = leftBrake;
-            car.rightBrakeMesh = rightBrake;
+            car = {
+                group,
+                shell,
+                modelRoot,
+                wheels,
+                brakeLights: [brakeMaterial],
+                brakeMeshes: [leftBrake, rightBrake]
+            };
         };
 
         const updateCarPosition = (delta) => {
@@ -508,7 +514,7 @@ if (THREE) {
             const data = selectedCarData();
             buildCar(data);
             carNameDisplay.textContent = data.name;
-            carModeDisplay.textContent = [data.category, data.drivetrain, data.year].filter(Boolean).join(" / ");
+            carModeDisplay.textContent = [data.category, data.drivetrain, data.source].filter(Boolean).join(" / ");
             status.textContent = "ENGINE OFF";
             if (selectedRouteName() !== routeName) {
                 applyRoute(selectedRouteName());
@@ -792,7 +798,6 @@ if (THREE) {
             route = routes[routeName] ?? routes["Coastal Run"];
             routeDisplay.textContent = routeName.toUpperCase();
             setupScene();
-            buildCar(selectedCarData());
             resetSession();
             const observer = new ResizeObserver(resize);
             observer.observe(sceneHost);

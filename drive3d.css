@@ -59,6 +59,17 @@
     height: clamp(110px, 12vw, 170px);
 }
 
+.choice-image img {
+    position: absolute;
+    inset: 0;
+    width: 64px;
+    height: 64px;
+    margin: auto;
+    object-fit: contain;
+    background: #263235;
+    pointer-events: none;
+}
+
 .choice-image-empty {
     display: grid;
     place-items: center;

@@ -49,7 +49,7 @@
         <section class="architecture-intro">
             <p class="eyebrow">The short version</p>
             <h2>One source of truth.<br><span>Six connected experiences.</span></h2>
-            <p>Each route is a regular HTML page. The featured garage and the supplied Racing Master roster are kept in shared data scripts; page scripts use them for cards, filters, favorites, comparisons, and vehicle selection. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
+            <p>Each route is a regular HTML page. The featured garage, supplied Racing Master roster, and generic licensed drive models live in separate data scripts; page scripts keep the editorial collection distinct from the vehicles actually available in the 3D game. Shared CSS keeps the visual language consistent while each page keeps its own purpose.</p>
         </section>
 
         <section class="architecture-section" aria-labelledby="file-map-title">
@@ -67,6 +67,7 @@
 ├── test1.htm           legacy redirect to Test Drive
 ├── cars-data.js        featured cars with credited photos and specs
 ├── racing-master-cars.js supplied SEA roster data and game stats
+├── drive-models.js     generic CC0 models and handling tunes
 ├── catalog.js          collection, favorites, and dialog interactions
 ├── catalog.css         collection-specific interface
 ├── drive3d.js          Three.js scene and driving controls
@@ -74,11 +75,13 @@
 ├── site.js             shared navigation, lightbox, and contact form
 ├── styles.css          shared page design system
 └── assets/
-    └── images/
-        ├── cars/                    distinct, credited car photography
-        ├── bl8watermark.png         site mark
-        ├── bl8_jesko_pose.png       shared Jesko artwork
-        └── racing-master-screenshot.jpg</code></pre>
+    ├── images/
+    │   ├── cars/                    distinct, credited car photography
+    │   ├── drive-models/            unique CC0 model previews
+    │   ├── bl8watermark.png         site mark
+    │   ├── bl8_jesko_pose.png       shared Jesko artwork
+    │   └── racing-master-screenshot.jpg
+    └── models/kenney-car-kit/       four CC0 GLB models and license</code></pre>
         </section>
 
         <section class="architecture-section" aria-labelledby="collection-flow-title">
@@ -110,7 +113,7 @@
                 <p class="eyebrow">03 / Test Drive</p>
                 <h2 id="drive-architecture-title">A live 3D scene, not a video.</h2>
             </div>
-            <p>The Test Drive creates its road, lighting, cameras, and current procedural vehicle bodywork at runtime with Three.js. The repository does not yet include a verified redistributable 3D model for any specific catalog car, so the current driving vehicle is not an exact branded model. Only appropriately licensed model files should be added for car-specific game selection.</p>
+            <p>The Test Drive loads four distinct Kenney Car Kit 3.1 GLB models (CC0) with Three.js, animates their named wheels, and assigns each a separate simulation tune. These generic models are not presented as specific catalog cars; the supplied Racing Master roster remains available in the catalog without implying licensed game models.</p>
             <div class="architecture-callout">
                 <strong>Controls</strong>
                 <span>WASD / arrow keys to drive</span>
